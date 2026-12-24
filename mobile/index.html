@@ -180,7 +180,7 @@ function snd(f0, f1, d, type = 'sine', v = .2) {
 const COATS = ['#c9503f', '#d9a441', '#5c9a8b', '#8a6fb0', '#c97fa0', '#7a93b8'], SKINS = ['#ecc8a6', '#d9a77f', '#a8714c', '#f0c9ab', '#7a4f38'];
 function reset() {
   Object.assign(G, { mode: 'play', t: 0, real: G.real || 0, focus: false, path: null, saved: 0, lost: 0, gone: 0, spared: 0, humanity: 1, spawned: 0,
-    nextCiv: 0, nextThreat: 3, step: 0, stepT: 0, moved: 0, shake: 0, say: '', sayT: 0, over: 0,
+    nextCiv: 0, nextThreat: 3, nextPair: 0, step: 0, stepT: 0, moved: 0, shake: 0, say: '', sayT: 0, over: 0,
     jon: { x: W / 2, y: (L.r1 + L.r2) / 2, a: -1.57, walk: 0, target: null }, civs: [], guns: [], shots: [], cars: [], falls: [], shields: [], bits: [], words: [], rings: [] });
   tutorial(0);
 }
@@ -199,6 +199,18 @@ function addCar() {
 }
 function addFall(x, y, t = 3.6) { G.falls.push({ x, y, t, max: t, r: 36 }); }
 
+function threat(kind, c) {
+  if (kind === 'car') return addCar();
+  if (kind === 'fall') {
+    const over = c.y < L.r1 - 4, tx = over ? L.sub.x : c.px, ty = over ? L.sub.y : L.r1 - 20, d = Math.hypot(tx - c.x, ty - c.y) || 1, go = Math.min(d, c.sp * 3.6);
+    return addFall(c.x + (tx - c.x) / d * go, c.y + (ty - c.y) / d * go);
+  }
+  for (let i = 0; i < 12; i++) { // never on top of another gunman
+    const g = { x: pick([26, W - 26]), y: pick([rand(L.top + 90, L.r1 - 12), rand(L.r2 + 22, L.bot - 26)]) };
+    if (G.guns.every(o => dist(o, g) > 44)) return addGun(g.x, g.y);
+  }
+}
+
 const STEPS = [
   'Hold your thumb on the street. I will go to it.',
   'Now tap somewhere. I am already there.',
@@ -210,7 +222,7 @@ function tutorial(n) {
   if (n < 4) say(STEPS[n], 1e9);
   if (n === 2) { const c = addCiv(215, L.r2 - 30); G.target = c; addGun(70, L.r1 - 30, 1); }
   if (n === 3) { G.guns = G.guns.filter(g => g.ko); const c = G.civs[0] || addCiv(215, L.r2 - 40); c.x = clamp(c.x, 110, 280); c.y = clamp(c.y, L.r1 + 50, L.r2 - 20); addFall(c.x, c.y, 1.2); }
-  if (n === 4) { say('A zigzag unmakes anything. It always works. It costs me something.', 7); G.nextCiv = 1; G.nextThreat = 5; }
+  if (n === 4) { say('The men I push will get up again. A zigzag unmakes them for good. It costs me something.', 9); G.nextCiv = 1; G.nextThreat = 5; }
 }
 
 function hurtCiv(c, how) {
@@ -219,7 +231,7 @@ function hurtCiv(c, how) {
   c.down = true; G.lost++; G.shake = 8; word(how, c.x, c.y - 20, '#ff5a4a'); snd(140, 40, .5, 'square', .12);
   say(pick(['I saw this. I was seeing it already.', 'Thirty feet away. It may as well be Mars.', 'They will ask why I did nothing.']), 3.5);
 }
-function koGun(g, dx = 0, dy = 0) { if (g.ko) return; g.ko = true; g.vx = dx * 330; g.vy = dy * 330; g.a = Math.atan2(dy, dx); G.spared++; word('THOOM', g.x, g.y - 18); }
+function koGun(g, dx = 0, dy = 0) { if (g.ko) return; g.ko = true; g.out = 13; g.vx = dx * 330; g.vy = dy * 330; g.a = Math.atan2(dy, dx); if (!g.met) G.spared++; g.met = true; word('THOOM', g.x, g.y - 18); }
 
 /* ---------- gestures ---------- */
 function read(p) {
@@ -285,10 +297,10 @@ function update(rdt) {
     if (G.spawned < TOTAL && (G.nextCiv -= dt) < 0) { addCiv(); G.nextCiv = rand(4.6, 6.2); }
     const live = G.civs.filter(c => !c.down);
     if (live.length && (G.nextThreat -= dt) < 0) {
-      const r = Math.random(), c = pick(live);
-      if (r < .45) { const s = pick([0, 1]); addGun(s ? W - 26 : 26, pick([rand(L.top + 90, L.r1 - 12), rand(L.r2 + 22, L.bot - 26)])); }
-      else if (r < .72) addCar();
-      else { const over = c.y < L.r1 - 4, tx = over ? L.sub.x : c.px, ty = over ? L.sub.y : L.r1 - 20, d = Math.hypot(tx - c.x, ty - c.y) || 1, go = Math.min(d, c.sp * 3.6); addFall(c.x + (tx - c.x) / d * go, c.y + (ty - c.y) / d * go); }
+      const c = pick(live), kind = pick(['gun', 'gun', 'gun', 'car', 'car', 'fall', 'fall']);
+      threat(kind, c);
+      // Once the street is busy, trouble comes in pairs, in different places: which first?
+      if (G.spawned > 4 && G.nextPair-- <= 0) { threat(kind === 'gun' ? pick(['car', 'fall']) : 'gun', live.find(o => o !== c) || c); G.nextPair = 1; }
       G.nextThreat = Math.max(2.1, 4.8 - G.spawned * .22) * rand(.8, 1.2);
     }
     if (G.spawned >= TOTAL && !live.length && (G.over += rdt) > 1.6) finish();
@@ -310,6 +322,7 @@ function update(rdt) {
   G.civs = G.civs.filter(c => !c.safe);
 
   for (const g of G.guns) {
+    if (g.ko && G.step === 4 && (g.out -= dt) < 0) { g.ko = false; g.aim = g.max = 3.2; g.tgt = null; word('UGH...', g.x, g.y - 22, '#ff9a3c', 26); }
     if (g.ko) { g.x = clamp(g.x + g.vx * dt, 16, W - 16); g.y = clamp(g.y + g.vy * dt, L.top + 16, L.bot - 12); g.vx *= Math.exp(-5 * dt); g.vy *= Math.exp(-5 * dt); continue; }
     if (dist(g, j) < 24) { const d = dist(g, j) || 1; koGun(g, (g.x - j.x) / d, (g.y - j.y) / d); continue; }
     if (!g.tgt || g.tgt.down || g.tgt.safe) g.tgt = G.civs.filter(c => !c.down).sort((a, b) => dist(a, g) - dist(b, g))[0];
@@ -367,7 +380,7 @@ function draw() {
   if (P) {
     for (const f of G.falls) { const p = 1 - f.t / f.max; c.fillStyle = `rgba(0,0,0,${.2 + p * .4})`; circ(c, f.x, f.y, f.r * (.4 + p * .6)); c.fill(); c.strokeStyle = '#ff5a4a'; c.lineWidth = 3; c.setLineDash([8, 6]); circ(c, f.x, f.y, f.r); c.stroke(); c.setLineDash([]); }
     for (const q of G.cars) if (q.wait > 0) { const l = q.vx > 0; c.fillStyle = `rgba(255,90,74,${.16 + .1 * Math.sin(t * 14)})`; c.fillRect(0, q.y - 24, W, 48); c.fillStyle = '#ff5a4a'; c.strokeStyle = INK; c.lineWidth = 3; const x = l ? 14 : W - 14, s = l ? 1 : -1; c.beginPath(); c.moveTo(x, q.y - 15); c.lineTo(x + 24 * s, q.y); c.lineTo(x, q.y + 15); c.closePath(); c.fill(); c.stroke(); }
-    for (const g of G.guns) if (g.ko) figure(c, { ...g, down: 1, alpha: .75, a: g.a });
+    for (const g of G.guns) if (g.ko) { figure(c, { ...g, down: 1, alpha: .75, a: g.a }); if (g.out < 5) { c.strokeStyle = '#ff9a3c'; c.lineWidth = 3; c.beginPath(); c.arc(g.x, g.y, 30, -TAU / 4, -TAU / 4 + TAU * (1 - g.out / 5)); c.stroke(); } }
     for (const p of G.civs) figure(c, p.down ? { ...p, alpha: .6 } : p);
     for (const p of G.civs) if (p.fear > 0 && !p.down) { c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 4; c.font = '24px Bangers,sans-serif'; c.textAlign = 'center'; c.strokeText('!', p.x, p.y - 26); c.fillText('!', p.x, p.y - 26); }
     for (const g of G.guns) if (!g.ko) {
@@ -484,7 +497,7 @@ $('go').onclick = $('again').onclick = begin;
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
 fit(); document.fonts?.ready.then(paintStreet);
 let last = performance.now();
-G.read = read; G.tick = update; G.L = () => L;
+G.read = read; G.tick = update; G.act = cast; G.L = () => L;
 (function frame(n) { const d = clamp((n - last) / 1000, 0, .04); last = n; update(d); draw(); requestAnimationFrame(frame); })(last);
 }
 </script>
