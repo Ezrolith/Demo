@@ -1,12 +1,22 @@
 # Dr. Manhattan: mobile
 
-A from-scratch, touch-first game for iPhone, sharing the comic-book look of the browser game in the rest of this repository. Self-contained in this folder so it can move to its own repository later. Open `index.html` in any browser; no build step.
+Touch-first games for iPhone, sharing the comic-book look of the browser game in the rest of this repository. Self-contained in this folder so it can move to its own repository later. Open a file in any browser; no build step.
 
-## Direction so far
+- `index.html`: **The Quiet Hand**, the current game. A roughly ten-minute story, 1947 to 1987.
+- `prototypes/street.html`: the first control test (moving, teleporting, gestures).
 
-- Real time and slow paced, about clever choices. Not a puzzle or clue game, and not a click-fest. The owner's favourite genre is real-time strategy/simulation.
-- Jon is truly omnipotent: nothing can hurt him. The tension is what happens to everyone else.
-- Hold to move, tap to teleport, touch the atom to slow time and draw a gesture (in the spirit of Black & White): line pushes, circle shields, zigzag unmakes.
-- Unmaking always works but costs humanity, and the colour drains from the art.
+## What the owner wants
+
+- Small and very rich first, so it can be rejected early. Expand only once it feels right.
+- Real time, slow paced, large moral choices. Not a puzzle or clue game, not a click-fest, not a superhero rescue game.
+- Favourite games: Dungeon Keeper, Dungeons 3, Age of Mythology, Populous, Black & White.
+- "I like my will to be done, but it doesn't mean I want attention." Influence from afar, stay hidden, punish humanity for flirting with Armageddon, with a clear sense of what is fair and just.
+
+## How The Quiet Hand works
+
+- Choose a will. Cities heat up; an unresolved crisis moves the Doomsday Clock.
+- Touch the atom to slow time, then draw: circle whispers, line joins two rivals, zigzag teaches a terrible lesson.
+- Every touch adds suspicion. Lessons on a calm city punish the innocent. Fear fades with a generation; wisdom lets people step back alone.
+- Four illustrated moments (`MOMENTS`) return years later as echoes. All story text is data near the top of the script.
 
 Non-commercial fan project inspired by *Watchmen*. Not affiliated with or endorsed by DC.

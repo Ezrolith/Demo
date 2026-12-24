@@ -2,503 +2,401 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dr. Manhattan touch prototype</title>
-<meta name="claude:search" content="A one-handed touch game prototype for phones, drawn like a graphic novel. You guide a glowing blue Dr. Manhattan around a rainy New York street at night, tap to teleport, and freeze time to draw gestures (line, circle, zigzag) that push, shield or unmake threats while ten people cross to safety. Fan-made mobile action game, gesture spell-casting in the style of a god game.">
+<title>The Quiet Hand</title>
+<meta name="claude:search" content="A slow, real-time god game for phones, drawn like a graphic novel. You sit in a glass palace on Mars as Dr. Manhattan and watch an inked, living Earth from 1947 to 1987. Choose your will, turn the globe, then freeze time and draw gestures to whisper, connect rivals or teach a terrible lesson, all without humanity suspecting you. Fan-made strategy simulation with a Doomsday Clock and moral choices.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;600&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#0b0d14;color:#16120f;overscroll-behavior:none;
+html,body{height:100%;margin:0;overflow:hidden;background:#07070f;color:#16120f;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:17px/1.4 'Special Elite','Courier New',monospace}
 #stage{position:relative;height:100%;margin:auto;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;
-  background:linear-gradient(rgba(11,13,20,0) 25%,rgba(11,13,20,.93) 62%);overflow-y:auto}
+.sheet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;overflow-y:auto;
+  background:linear-gradient(rgba(7,7,15,0) 20%,rgba(7,7,15,.94) 55%)}
+.sheet>:first-child{margin-top:auto}
 .sheet[hidden]{display:none}
-h1{font:400 clamp(42px,14vw,64px)/.92 Bangers,'Arial Narrow',sans-serif;color:#f2c418;margin:0 0 14px;letter-spacing:.02em;
-  text-shadow:3px 3px 0 #16120f;transform:rotate(-2deg);transform-origin:left}
-.box{background:#f1e7cc;border:2px solid #16120f;box-shadow:4px 4px 0 rgba(0,0,0,.5);padding:12px 14px;margin:0 0 12px;max-width:36em}
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0;list-style:none;max-width:36em}
-.keys li{background:#123250;border:2px solid #16120f;color:#eefbff;text-align:center;padding:8px 4px;font:15px/1.25 'Patrick Hand',sans-serif}
-.keys svg{display:block;margin:0 auto 2px;width:44px;height:44px;fill:none;stroke:#7fe3ff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.keys li:last-child svg{stroke:#ff9a3c}
-button{font:600 22px Oswald,'Arial Narrow',sans-serif;min-height:56px;padding:8px 28px;border:2px solid #16120f;background:#f2c418;color:#16120f;
-  box-shadow:4px 4px 0 #000;max-width:36em;cursor:pointer}
+h1,h2{font:400 clamp(44px,15vw,66px)/.9 Bangers,'Arial Narrow',sans-serif;color:#f2c418;margin:0 0 12px;letter-spacing:.02em;text-shadow:3px 3px 0 #16120f;transform:rotate(-2deg);transform-origin:left}
+h2{font-size:clamp(34px,11vw,46px)}
+svg.art{display:block;width:100%;height:auto;border:3px solid #16120f;box-shadow:4px 4px 0 rgba(0,0,0,.5);margin:0 0 10px}
+p{margin:0 0 12px;background:#f1e7cc;border:2px solid #16120f;box-shadow:4px 4px 0 rgba(0,0,0,.5);padding:11px 14px}
+button{display:block;width:100%;text-align:left;font:16px/1.3 'Patrick Hand',sans-serif;min-height:56px;margin:0 0 9px;padding:8px 14px;border:2px solid #16120f;background:#123250;color:#eefbff;box-shadow:4px 4px 0 #000;cursor:pointer}
+button b{display:block;font:600 20px/1.25 Oswald,'Arial Narrow',sans-serif;color:#f2c418}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
-button:focus-visible{outline:3px solid #7fe3ff;outline-offset:3px}
+button:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="stage">
-  <canvas id="c" aria-label="Game scene"></canvas>
-  <section class="sheet" id="cover">
-    <h1>One man, every&nbsp;bullet</h1>
-    <p class="box">New York, 1966. Ten people have to cross this street. Nothing here can hurt you. All of it can hurt them.</p>
-    <ul class="keys">
-      <li><svg viewBox="0 0 44 44"><path d="M7 34 36 10M25 9l11 1-1 11"/></svg>Line: push</li>
-      <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="14"/></svg>Circle: shield</li>
-      <li><svg viewBox="0 0 44 44"><path d="M8 10h27L9 34h27"/></svg>Zigzag: unmake</li>
-    </ul>
-    <button id="go">Step into the street</button>
-  </section>
-  <section class="sheet" id="end" hidden>
-    <h1 id="endT"></h1>
-    <p class="box" id="endP"></p>
-    <button id="again">Live it again</button>
-  </section>
+  <canvas id="c" aria-label="Earth seen from Mars"></canvas>
+  <section class="sheet" id="sheet"></section>
 </div>
 <script>
 {
 'use strict';
 const $ = id => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d');
-const TAU = Math.PI * 2, W = 390, INK = '#16120f', PAPER = '#f1e7cc';
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2, RAD = Math.PI / 180, W = 390, INK = '#16120f', PAPER = '#f1e7cc', CRAWL = .04;
 const rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const TOTAL = 10, CRAWL = .05;
-let H = 720, k = 1, bg, L;           // L: layout of the street
-const G = window.G = { mode: 'cover' };
+let H = 720, k = 1, bg, E;            // E: where Earth hangs in the Martian sky
+const G = window.G = { mode: 'menu', real: 0, rot: { lon: 10, lat: 25 }, spin: 0 };
 
-/* ---------- drawing kit, carried over from the browser game ---------- */
+/* ================= story data: edit freely ================= */
+const START = 1947, END = 1987, SECS_PER_YEAR = 13;
+const WILLS = {
+  still:  { name: 'Be still', blurb: 'No great war. I do not mind how.', bar: 'Stillness', of: () => clamp(G.clock / 10, 0, 1), goal: .5 },
+  behave: { name: 'Behave', blurb: 'I know what is fair. They will learn it.', bar: 'Fear', of: () => G.fear, goal: .5 },
+  grow:   { name: 'Grow up', blurb: 'One day they must not need me.', bar: 'Wisdom', of: () => G.wisdom, goal: .75 },
+};
+const CITIES = [
+  ['Washington', -77, 39, 'A senator reads out a list of names.'], ['Havana', -82, 23, 'Long crates are unloaded after dark.'],
+  ['Rio', -43, -23, 'The generals have begun to dine together.'], ['London', 0, 51, 'A spy is missed at breakfast.'],
+  ['Berlin', 13, 52, 'A border guard fires at a shadow.'], ['Moscow', 37, 56, 'A radar screen shows five geese. It says missiles.'],
+  ['Cairo', 31, 30, 'Two fleets want the same canal.'], ['Johannesburg', 28, -26, 'The crowd will not go home tonight.'],
+  ['Tehran', 51, 35, 'The price of oil doubles before lunch.'], ['Delhi', 77, 28, 'Soldiers stare at each other across a glacier.'],
+  ['Beijing', 116, 40, 'A test in the desert turns sand to glass.'], ['Saigon', 106, 11, 'Advisers arrive. They have brought helicopters.'],
+  ['Tokyo', 139, 36, 'A fishing boat comes home covered in ash.'], ['Sydney', 151, -34, 'A submarine surfaces where none should be.'],
+];
+const RIVALS = [[0, 5], [0, 1], [4, 5], [3, 4], [9, 10], [6, 8], [10, 12], [11, 0], [7, 3], [13, 12], [2, 1], [8, 5]];
+const TOLD = {
+  whisper: ['A colonel dreams of his daughter. He puts down the telephone.', 'A minister wakes at four, and rewrites the speech.', 'A tired man decides to check the reading twice.', 'Someone remembers a song, and does not give the order.'],
+  nudge: ['A letter goes to the wrong embassy. It is answered kindly.', 'Two rivals share a stuck lift for an hour.', 'Their physicists meet, by chance, on the same slow train.', 'A chess match is broadcast. Both nations hold their breath together.'],
+  lesson: ['The sea withdraws, and returns. They call it nature.', 'A sickness with no name. They close the borders and share the cure.', 'A star falls in the night. They bury their dead side by side.', 'The harvest turns to dust in a week. Enemies send grain.'],
+  alone: ['They stepped back by themselves. I did nothing.', 'No one touched them. They simply talked.', 'I was about to help. They did not need it.'],
+  worse: ['They did not step back.', 'An order is given. It cannot be taken back.', 'I hear the clock from here.'],
+  forget: 'A generation has grown up that does not remember the lesson.',
+};
+const WITNESS = [
+  { name: 'Dr. Ilse Brandt, physicist', what: 'She has compared the readings. Every coincidence leaves the same faint blue trace.' },
+  { name: 'Tom Okafor, journalist', what: 'He has drawn a line through forty years of lucky escapes. It points at Mars.' },
+];
+const ANSWERS = [
+  { t: 'Discredit them', d: 'A misplaced decimal. A laughing audience.', s: -.28, w: -.1, say: 'They were right. They will die believing they were mad.' },
+  { t: 'Make them vanish', d: 'An empty chair. No one asks for long.', s: -.4, w: -.04, gone: 1, say: 'An empty chair. I can still hear the pencil stop.' },
+  { t: 'Bring them to Mars', d: 'Tell them everything. Trust them to keep it.', s: -.16, w: .06, say: 'We walked by the canyon. They wept, went home, and told no one.' },
+  { t: 'Let them speak', d: 'The truth might be good for them.', s: .16, w: .22, say: 'Half of them laughed. The other half began to think.' },
+];
+
+// Four large choices. Effects: w wisdom, f fear, s suspicion, c clock minutes. `echo` returns years later.
+const FIG = (x, y, k, body, skin, hair) => `<g transform="translate(${x} ${y}) scale(${k})" stroke="#16120f" stroke-width="3" stroke-linejoin="round"><path d="M-30 62Q-30 22-9 18L9 18Q30 22 30 62Z" fill="${body}"/><path d="M2 18L9 18Q30 22 30 62L6 62Z" fill="#000" opacity=".35" stroke="none"/><ellipse rx="14" ry="18" fill="${skin}"/><path d="M3-17Q15-14 14 0Q13 15 3 17Q9 0 3-17Z" fill="#000" opacity=".3" stroke="none"/><path d="M-15-3Q-16-21 0-21Q16-21 15-3Q8-12-3-11Q-11-10-15-3Z" fill="${hair}"/></g>`;
+const DOTS = '<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#0b0b1c"/></pattern></defs>';
+const ART = a => `<svg class="art" viewBox="0 0 354 150" aria-hidden="true">${DOTS}${a}</svg>`;
+const MOMENTS = [
+  { year: 1952, title: 'The blackboard', city: 0,
+    art: ART(`<rect width="354" height="150" fill="#7a4a2c"/><rect x="24" y="12" width="230" height="104" fill="#1f4a40" stroke="#16120f" stroke-width="5"/><g stroke="#e8efe0" stroke-width="2.5" fill="none"><circle cx="78" cy="62" r="24"/><circle cx="78" cy="62" r="5" fill="#e8efe0"/><path d="M118 40h52M118 56h76M118 72h40M190 96l24-52 24 52z"/></g><rect x="262" width="92" height="150" fill="url(#ht)" opacity=".6"/><path d="M296 0l-44 150h102V0z" fill="#f2c418" opacity=".28"/>${FIG(284, 82, 1.15, '#cfc4a4', '#ecc8a6', '#5a3b26')}`),
+    text: 'Tonight a kind, tired woman in Washington will solve an equation. It is beautiful. It can light every city on Earth, or empty them all.',
+    picks: [
+      { t: 'Smudge one figure', d: 'She will miss it. She will never know why.', w: -.05, s: .03, c: 1.5, say: 'She frowned, and went to bed. The world is a little smaller.', echo: [9, 'The woman from the blackboard teaches school now. She still dreams of circles.'] },
+      { t: 'Let her finish', d: 'It is theirs to discover.', w: .1, c: -1.8, say: 'She laughed out loud, alone, at three in the morning.', echo: [8, 'Her equation lights a hospital in Delhi. It also sits inside nine hundred warheads.'] },
+      { t: 'Finish it for her, wrongly', d: 'Let the first test fail, and frighten them all.', f: .22, w: -.04, s: .07, c: .8, say: 'The desert burned for six days. No one was meant to be there.', echo: [7, 'She has stopped writing. She thinks the desert was her fault.'] }] },
+  { year: 1962, title: 'Three keys', city: 1,
+    art: ART(`<rect width="354" height="150" fill="#5a1420"/><path d="M0 0h354v22H0zM0 128h354v22H0z" fill="#2b0a14"/><g stroke="#16120f" stroke-width="4" fill="#7c2a30"><circle cx="40" cy="58" r="22"/><circle cx="314" cy="58" r="22"/><path d="M0 100h110M244 100h110"/></g><circle cx="177" cy="44" r="80" fill="#ff5a4a" opacity=".28"/><rect y="0" width="354" height="150" fill="url(#ht)" opacity=".35"/>${FIG(104, 86, 1.05, '#23365e', '#d9a77f', '#1d2b4f')}${FIG(250, 86, 1.05, '#23365e', '#ecc8a6', '#1d2b4f')}${FIG(177, 78, 1.25, '#31508a', '#ecc8a6', '#3a3a3a')}<g stroke="#16120f" stroke-width="2.5" fill="#f2c418"><circle cx="177" cy="134" r="7"/><path d="M184 131h22v6h-22z"/></g>`),
+    text: 'A submarine, deep and blind, near Havana. The air is foul. Three officers must agree to fire. Two have turned their keys. The third is looking at a photograph.',
+    picks: [
+      { t: 'Do nothing', d: 'See what one man is made of.', gamble: 1, w: .22, c: 1.5, say: 'He put the key in his pocket. No one touched him. No one helped.', bad: { c: -3, f: .15, say: 'He looked at the photograph for a long time. Then he turned the key.' }, echo: [11, 'An old submariner tends his roses. He has never told his wife how close it was.'] },
+      { t: 'Steady his hand', d: 'He will believe the courage was his own.', s: .05, c: 2, say: 'He said no. He will never be sure where the word came from.', echo: [12, 'They give the submariner a medal. He does not feel he earned it.'] },
+      { t: 'Hold them on the seabed', d: 'All of them. It is only a hundred men.', f: .12, w: -.08, s: .06, c: 2.8, say: 'A hundred men, against all the others. The sum is correct.', echo: [10, 'A widow in a harbour town still sets two places at the table.'] }] },
+  { year: 1971, title: 'The quiet country', city: 2,
+    art: ART(`<rect width="354" height="150" fill="#e0914a"/><circle cx="290" cy="40" r="28" fill="#f7dc8c"/><path d="M0 150V66h42V40h30v36h30V54h26v96zM354 150V74h-34V52h-28v40h-24v58z" fill="#7a2f3a" stroke="#16120f" stroke-width="3"/><path d="M118 92h124v58H118z" fill="#efe3c2" stroke="#16120f" stroke-width="4"/><path d="M130 150V100m16 50V100m16 50V100m16 50V100m16 50V100m16 50V100m16 50V100" stroke="#16120f" stroke-width="3"/>${FIG(180, 44, 1.05, '#4d5b3a', '#d9ab86', '#2c3322')}<path d="M206 78l34-34" stroke="#16120f" stroke-width="13" stroke-linecap="round"/><path d="M206 78l34-34" stroke="#4d5b3a" stroke-width="8" stroke-linecap="round"/><path d="M0 134q8-14 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0v20H0z" fill="#16120f"/>`),
+    text: 'A general has ended a long civil war. No one starves in his country now. No one speaks, either. Tomorrow a student will stand in the square with a pistol in her coat.',
+    picks: [
+      { t: 'Jam the pistol', d: 'Peace is peace.', f: .2, w: -.1, s: .03, c: 1.5, say: 'It clicked. She looked up at the sky, and not at him.', echo: [8, 'The general has died in bed, aged ninety. The square is still silent.'] },
+      { t: 'Do nothing', d: 'Justice can belong to them.', w: .12, c: -1.5, say: 'One shot. Then, for the first time in years, everyone was talking.', echo: [8, 'The quiet country votes. It is a mess. The queues go round the square twice.'] },
+      { t: 'Stop his heart tonight', d: 'Justice, and no one has to be a killer.', s: .1, w: .02, c: .4, say: 'He simply did not wake. She threw the pistol in the river, and wept.', echo: [7, 'A doctor writes: a healthy heart, stopped like a clock. He keeps a copy.'] }] },
+  { year: 1980, title: 'A letter to no one', city: 12,
+    art: ART(`<rect width="354" height="150" fill="#1a2350"/><g fill="#fff3d0"><circle cx="40" cy="26" r="1.8"/><circle cx="92" cy="54" r="1.4"/><circle cx="150" cy="20" r="1.8"/><circle cx="318" cy="70" r="1.6"/><circle cx="206" cy="42" r="1.3"/><circle cx="24" cy="80" r="1.4"/></g><circle cx="262" cy="36" r="26" fill="#ff7a4a" opacity=".25"/><circle cx="262" cy="36" r="11" fill="#e8653a" stroke="#16120f" stroke-width="3"/><path d="M0 112h354v38H0z" fill="#6e4630" stroke="#16120f" stroke-width="4"/><path d="M177 0v112" stroke="#16120f" stroke-width="9"/><path d="M0 0h16v112H0zM338 0h16v112h-16z" fill="#b0402f" stroke="#16120f" stroke-width="3"/><rect y="0" width="354" height="150" fill="url(#ht)" opacity=".25"/>${FIG(96, 86, .95, '#f0b84a', '#f0c9ab', '#1f1a17')}<path d="M130 118l54-8 8 18-54 8z" fill="#f1e7cc" stroke="#16120f" stroke-width="3"/><path d="M142 122l34-5M144 128l30-4" stroke="#16120f" stroke-width="2"/>`),
+    text: 'A girl in Tokyo has written a letter and addressed it to Mars. It says: I think someone is looking after us. Is it you? Are you lonely?',
+    picks: [
+      { t: 'Leave it unanswered', d: 'She will grow up. They all must.', w: .06, say: 'She waited at the window until spring. Then she took up astronomy.', echo: [5, 'A young astronomer points her telescope at Mars. She is not sure what she hopes for.'] },
+      { t: 'Answer, just once', d: 'One small blue light. Only she will see.', s: .13, w: .1, say: 'She did not scream, or tell anyone. She waved.', echo: [5, 'She has kept your secret. She leaves a lamp in the window every night.'] },
+      { t: 'Make her forget', d: 'It is safer. It is kinder.', s: -.1, w: -.05, say: 'She found a blank page on her desk, and drew a horse.', echo: [5, 'Sometimes she looks up, as if someone had said her name.'] }] },
+];
+
+/* land, as rough [lon, lat] outlines */
+const LAND = [
+  [-166,66,-156,71,-128,70,-110,68,-95,69,-82,68,-81,63,-94,59,-88,56,-80,52,-78,57,-77,62,-68,59,-62,56,-56,52,-66,49,-61,46,-70,43,-74,40,-76,35,-81,31,-80,26,-83,29,-90,30,-97,27,-97,21,-94,18,-90,21,-87,21,-88,16,-83,15,-83,10,-78,9,-82,8,-88,13,-95,16,-105,20,-107,25,-113,31,-110,24,-115,30,-118,34,-124,40,-124,48,-132,56,-142,60,-152,60,-160,56,-158,60,-165,62],
+  [-78,8,-72,12,-62,10,-51,4,-50,0,-44,-3,-35,-6,-39,-14,-41,-22,-48,-27,-54,-34,-58,-39,-65,-42,-66,-48,-69,-54,-74,-51,-73,-40,-71,-30,-70,-18,-76,-14,-81,-5,-80,1],
+  [-17,15,-16,24,-9,32,-6,36,3,37,10,37,11,33,20,31,31,31,34,27,39,17,43,11,51,12,47,4,40,-3,40,-14,35,-20,33,-27,26,-34,18,-34,12,-18,13,-7,9,0,8,5,-4,5,-10,5],
+  [-9,37,-9,43,-1,44,-2,48,4,52,9,54,8,57,11,59,5,59,6,63,15,69,26,71,40,67,44,68,55,69,68,69,73,72,90,75,105,77,115,73,140,73,160,70,179,68,177,63,163,60,162,54,156,58,143,59,135,54,140,48,130,42,127,35,121,39,122,31,118,24,108,21,109,12,105,9,100,13,103,3,98,9,98,16,91,22,87,21,80,14,77,8,73,17,70,21,66,25,57,26,50,30,56,25,59,22,52,16,44,13,39,21,35,28,35,33,36,36,28,36,26,40,23,37,20,40,13,45,18,40,16,38,8,44,3,42,-2,37],
+  [114,-22,122,-18,130,-12,136,-12,141,-17,142,-11,146,-19,153,-27,150,-37,140,-38,131,-32,115,-34],
+  [-55,60,-44,60,-22,70,-18,77,-30,83,-60,82,-70,77,-54,70],
+  [-5,50,1,51,0,54,-3,58,-6,57,-4,54], [131,32,136,34,141,36,142,40,144,44,140,42,137,37], [44,-24,48,-14,50,-16,47,-25],
+  [96,5,104,-3,106,-6,100,-1], [109,1,117,6,118,1,115,-4,110,-3], [132,-1,141,-3,150,-10,143,-9,137,-8], [106,-7,114,-8,106,-8], [120,18,122,18,125,8,122,8], [173,-35,178,-38,172,-43,167,-46,172,-41], [-24,65,-14,66,-15,64,-22,63],
+].map(f => { const o = []; for (let i = 0; i < f.length; i += 2) { const a = [f[i], f[i + 1]], j = (i + 2) % f.length, n = Math.ceil(Math.hypot(f[j] - a[0], f[j + 1] - a[1]) / 6); for (let q = 0; q < n; q++) o.push([a[0] + (f[j] - a[0]) * q / n, a[1] + (f[j + 1] - a[1]) * q / n]); } return o; });
+
+/* ================= drawing kit ================= */
 const circ = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); };
-const ell = (c, x, y, a, b, r = 0) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, TAU); };
 const glows = {};
 function glow(c, x, y, r, col, a) {
   let s = glows[col];
-  if (!s) {
-    s = glows[col] = document.createElement('canvas'); s.width = s.height = 128;
-    const g = s.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    [[0, 'ff'], [.22, '8c'], [.55, '29'], [1, '00']].forEach(([p, h]) => q.addColorStop(p, col + h));
-    g.fillStyle = q; g.fillRect(0, 0, 128, 128);
-  }
-  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.drawImage(s, x - r, y - r, r * 2, r * 2); c.restore();
+  if (!s) { s = glows[col] = document.createElement('canvas'); s.width = s.height = 128; const g = s.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, 'ff'], [.22, '8c'], [.55, '29'], [1, '00']].forEach(([p, h]) => q.addColorStop(p, col + h)); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = clamp(a, 0, 1); c.drawImage(s, x - r, y - r, r * 2, r * 2); c.restore();
 }
-function hydrogen(c, x, y, r, col, t, lw) {
-  c.strokeStyle = c.fillStyle = col; c.lineWidth = lw;
-  circ(c, x, y, r); c.stroke(); circ(c, x, y, r * .24); c.fill();
-  circ(c, x + Math.cos(t) * r, y + Math.sin(t) * r, r * .17); c.fill();
-}
-function figure(c, o) {
-  c.save(); c.translate(o.x, o.y); c.globalAlpha *= o.alpha ?? 1;
-  c.fillStyle = 'rgba(0,0,0,.35)'; ell(c, 4, 5, o.down ? 25 : 15, 12, o.down ? o.a : 0); c.fill();
-  c.rotate(o.a || 0); c.scale(o.s || 1, o.s || 1);
-  c.strokeStyle = o.ink || INK; c.lineWidth = 1.8;
-  const p = col => { c.fillStyle = col; c.fill(); c.stroke(); };
-  if (o.down) {
-    ell(c, -18, -5, 10, 3.8, .12); p(o.legs); ell(c, -18, 5, 10, 3.8, -.06); p(o.legs);
-    ell(c, 6, -14, 7.5, 3.6, -1.9); p(o.body); ell(c, 8, 15, 7.5, 3.6, 1.5); p(o.body);
-    ell(c, 1, 0, 12, 8.5); p(o.body); circ(c, 18, 0, 6.8); p(o.skin);
-    if (o.hat) { circ(c, 30, 14, 8); p(INK); circ(c, 30, 13, 5); p(o.hat); }
-    c.restore(); return;
-  }
-  const w = Math.sin(o.walk || 0) * (o.moving ? 1 : 0);
-  ell(c, w * 7, -5, 6.5, 4); p(o.legs); ell(c, -w * 7, 5, 6.5, 4); p(o.legs);
-  for (const s of [-1, 1]) { circ(c, o.gun ? 8 : s * w * 6 + 1, s * (o.gun ? 8 : 12), 4.2); p(o.body); }
-  ell(c, 0, 0, 8.5, 12.5); p(o.body);
-  c.fillStyle = o.skin;
-  for (const s of [-1, 1]) { circ(c, o.gun ? 12.5 : s * w * 6 + 4.5, s * (o.gun ? 5 : 12.5), 2.7); c.fill(); }
-  if (o.gun) { c.fillStyle = '#000'; c.fillRect(12, -2, 15, 4); }
-  circ(c, 1, 0, 7.2); p(o.skin);
-  if (o.hat) { circ(c, 0, 0, 10.5); p('#17130f'); circ(c, 0, 0, 6.8); p(o.hat); }
-  else if (o.hair) { c.beginPath(); c.arc(.5, 0, 7.6, TAU * .18, TAU * .82); c.closePath(); c.fillStyle = o.hair; c.fill(); }
-  if (o.mark) hydrogen(c, 1, 0, 3.4, '#fff', G.real * 1.4, 1);
-  c.restore();
-}
-function wrap(c, s, w) {
-  const out = []; let l = '';
-  for (const q of s.split(' ')) { const n = l ? l + ' ' + q : q; if (c.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; }
-  return out.push(l), out;
-}
-function caption(c, s) {
-  c.font = "16px 'Special Elite','Courier New',monospace"; c.textAlign = 'left'; c.textBaseline = 'top';
-  const ls = wrap(c, s, W - 66), h = ls.length * 21 + 16, w = Math.max(...ls.map(l => c.measureText(l).width)) + 24, y = L.bot - h - 14;
-  c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(20, y + 4, w, h);
-  c.fillStyle = '#f5d765'; c.fillRect(16, y, w, h); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(16, y, w, h);
-  c.fillStyle = INK; ls.forEach((l, i) => c.fillText(l, 28, y + 10 + i * 21));
+function hydrogen(c, x, y, r, col, t, lw) { c.strokeStyle = c.fillStyle = col; c.lineWidth = lw; circ(c, x, y, r); c.stroke(); circ(c, x, y, r * .24); c.fill(); circ(c, x + Math.cos(t) * r, y + Math.sin(t) * r, r * .17); c.fill(); }
+function wrap(c, s, w) { const out = []; let l = ''; for (const q of s.split(' ')) { const n = l ? l + ' ' + q : q; if (c.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; } return out.push(l), out; }
+function label(c, s, x, y, size, col) { c.font = size + 'px Bangers,Impact,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = size / 5 + 1; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
+function clockFace(c, x, y, r, min) {
+  c.fillStyle = min < 3 ? '#f6b9a0' : PAPER; c.strokeStyle = INK; c.lineWidth = 3; circ(c, x, y, r); c.fill(); c.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, q = i % 3 ? .82 : .72; c.lineWidth = i % 3 ? 1 : 2.5; c.beginPath(); c.moveTo(x + Math.cos(a) * r * q, y + Math.sin(a) * r * q); c.lineTo(x + Math.cos(a) * r * .9, y + Math.sin(a) * r * .9); c.stroke(); }
+  c.lineCap = 'round'; const hand = (a, l, w) => { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l); c.stroke(); };
+  hand(-min / 720 * TAU, r * .45, 4); c.strokeStyle = '#c4302b'; hand(-min / 60 * TAU, r * .74, 3); c.lineCap = 'butt';
 }
 
-/* ---------- the street, inked once ---------- */
-function paintStreet() {
-  bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
-  const c = bg.getContext('2d'); c.scale(k, k);
-  const { top, r1, r2, bot, sub, door } = L;
-  const R = (x, y, w, h, f, s) => { c.fillStyle = f; c.fillRect(x, y, w, h); if (s) { c.strokeStyle = INK; c.lineWidth = s; c.strokeRect(x, y, w, h); } };
-  R(0, 0, W, H, '#3d4358');
-  c.strokeStyle = 'rgba(16,14,20,.45)'; c.lineWidth = 1.5;
-  for (let x = 0; x <= W; x += 56) { c.beginPath(); c.moveTo(x, top); c.lineTo(x, r1); c.moveTo(x, r2); c.lineTo(x, bot); c.stroke(); }
-  for (let y = top; y < bot; y += 56) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-  R(-5, r1, W + 10, r2 - r1, '#23273a', 4);
-  R(-5, r1 - 7, W + 10, 7, '#6c7389', 2); R(-5, r2, W + 10, 7, '#6c7389', 2);
-  for (let x = 10; x < W; x += 58) R(x, (r1 + r2) / 2 - 3, 32, 6, '#d3a62a');
-  for (let y = r1 + 14; y < r2 - 14; y += 26) R(W / 2 - 46, y, 92, 13, 'rgba(226,226,220,.5)');
-  // rooftops frame the panel
-  const roof = (y, h, col) => { R(-5, y, W + 10, h, col, 4); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.5;
-    for (let i = y + 9; i < y + h; i += 9) { c.beginPath(); c.moveTo(0, i); c.lineTo(W, i); c.stroke(); } };
-  roof(-5, top + 5, '#6e2f35'); roof(bot, H - bot + 5, '#273a5e');
-  R(24, bot - 6, 92, 16, '#b3392f', 3); c.fillStyle = PAPER; c.font = '15px Bangers,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  R(door.x - 32, bot - 4, 64, 16, '#e9b949', 3);
-  R(24, bot - 6, 92, 20, '#b3392f', 3); c.fillStyle = PAPER; c.fillText('GUNGA DINER', 70, bot + 5);
-  // subway stairs
-  R(sub.x - 34, sub.y - 24, 68, 48, '#1c5a48', 4);
-  for (let i = 0; i < 5; i++) R(sub.x - 28 + i * 11, sub.y - 18, 11, 36, `rgb(${245 - i * 38},${215 - i * 36},${130 - i * 22})`, 1.5);
-  c.fillStyle = PAPER; c.font = '16px Bangers,sans-serif'; c.strokeStyle = INK; c.lineWidth = 4; c.strokeText('SUBWAY', sub.x, sub.y + 37); c.fillText('SUBWAY', sub.x, sub.y + 37);
-  // hydrant, bins, puddles
-  for (const [x, y, a] of [[70, r1 + 40, 40], [310, r2 - 34, 48], [150, r2 + 60, 30]]) { c.fillStyle = 'rgba(110,160,210,.17)'; ell(c, x, y, a, a * .45, .2); c.fill(); }
-  for (const [x, y, col] of [[36, r1 - 26, '#c4302b'], [352, r2 + 32, '#6f8a5a'], [352, r2 + 58, '#6f8a5a']]) { c.strokeStyle = INK; c.lineWidth = 3; circ(c, x, y, 10); c.fillStyle = col; c.fill(); c.stroke(); circ(c, x - 2, y - 2, 4); c.stroke(); }
-  // night, lamplight, then halftone in the shadows
-  c.fillStyle = 'rgba(10,12,44,.34)'; c.fillRect(0, 0, W, H);
-  for (const [x, y] of L.lamps) { glow(c, x, y, 150, '#ffc861', .42); circ(c, x, y, 5); c.fillStyle = '#fff3c4'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }
-  c.fillStyle = 'rgba(8,8,26,.55)';
-  for (let y = 0, j = 0; y < H; y += 5, j++) for (let x = j % 2 * 2.5; x < W; x += 5) {
-    const d = Math.min(...L.lamps.map(l => Math.hypot(l[0] - x, l[1] - y))); const r = clamp((d - 85) / 80, 0, 1) * 1.55;
-    if (r > .2) { circ(c, x, y, r); c.fill(); }
+/* ================= the globe ================= */
+function proj(lon, lat) {
+  const l = (lon - G.rot.lon) * RAD, p = lat * RAD, q = G.rot.lat * RAD;
+  return { x: E.x + E.r * Math.cos(p) * Math.sin(l), y: E.y - E.r * (Math.cos(q) * Math.sin(p) - Math.sin(q) * Math.cos(p) * Math.cos(l)), z: Math.sin(q) * Math.sin(p) + Math.cos(q) * Math.cos(p) * Math.cos(l) };
+}
+const vec = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
+const ll = v => [Math.atan2(v[1], v[0]) / RAD, Math.asin(clamp(v[2] / Math.hypot(...v), -1, 1)) / RAD];
+const angle = (a, b) => Math.acos(clamp(a.v[0] * b.v[0] + a.v[1] * b.v[1] + a.v[2] * b.v[2], -1, 1)) / RAD;
+function trace(c, pts) { let on = false; c.beginPath(); for (const [a, b] of pts) { const p = proj(a, b); if (p.z < 0) { on = false; continue; } on ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); on = true; } }
+function ripple(c, city, deg) {
+  const v = city.v, up = Math.abs(v[2]) < .9 ? [0, 0, 1] : [1, 0, 0], x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const u = x(v, up), n = Math.hypot(...u), e = u.map(q => q / n), f = x(v, e), C = Math.cos(deg * RAD), S = Math.sin(deg * RAD), pts = [];
+  for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU; pts.push(ll(v.map((q, j) => q * C + (e[j] * Math.cos(a) + f[j] * Math.sin(a)) * S))); }
+  trace(c, pts); c.stroke();
+}
+function arc(c, a, b, upto = 1) { const pts = []; for (let i = 0; i <= 30 * upto; i++) { const f = i / 30; pts.push(ll(a.v.map((q, j) => q * (1 - f) + b.v[j] * f))); } trace(c, pts); c.stroke(); }
+function turnTo(city) { G.goal = { lon: city.lon, lat: clamp(city.lat * .7, -40, 45) }; }
+
+function paintBack() {
+  bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const c = bg.getContext('2d'); c.scale(k, k);
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#07070f'); g.addColorStop(.62, '#2a1026'); g.addColorStop(.86, '#a3432a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 170; i++) { c.fillStyle = `rgba(255,240,220,${R() * .8})`; circ(c, R() * W, R() * H * .75, R() * 1.4); c.fill(); }
+  const dune = (y, h, col, ph) => { c.beginPath(); c.moveTo(-5, H + 5); for (let x = -5; x <= W + 10; x += 13) c.lineTo(x, y + Math.sin(x / 70 + ph) * h + Math.sin(x / 31 + ph * 2) * h * .35); c.lineTo(W + 10, H + 5); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); };
+  dune(H - 150, 9, '#8d3520', 1);
+  dune(H - 112, 8, '#c1552f', 3.4);
+  c.fillStyle = 'rgba(60,14,8,.45)'; for (let y = H - 104, j = 0; y < H; y += 5, j++) for (let x = j % 2 * 2.5; x < W; x += 5) { const r = clamp((y - H + 96) / 96, 0, 1) * 1.7; circ(c, x, y, r); c.fill(); }
+}
+// The palace gains a spire every few years.
+function palace(c, t) {
+  const n = 3 + Math.floor(clamp((G.t || 0) / 105, 0, 4)), base = H - 116;
+  for (let i = n - 1; i >= 0; i--) {
+    const x = 322 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 13, h = 96 - Math.ceil(i / 2) * 14 + (i % 3) * 7, w = 8;
+    c.beginPath(); c.moveTo(x, base - h); c.lineTo(x + w, base - h * .62); c.lineTo(x + w * .8, base + 6); c.lineTo(x - w * .8, base + 6); c.lineTo(x - w, base - h * .62); c.closePath();
+    c.fillStyle = 'rgba(150,225,255,.8)'; c.fill(); c.save(); c.clip(); c.fillStyle = 'rgba(40,110,170,.65)'; c.fillRect(x + 1, base - h, w, h + 8); c.restore(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
   }
+  // Jon, from behind, looking up at us
+  const x = 236, y = H - 122; glow(c, x, y - 10, 62, '#2fa8ff', .6 + Math.sin(t * 2) * .06);
+  c.strokeStyle = '#0b2c4c'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.fillStyle = '#3aa6dc';
+  c.beginPath(); c.ellipse(x, y + 13, 25, 8, 0, 0, TAU); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x - 6, y - 21); c.quadraticCurveTo(x - 19, y - 19, x - 19, y - 6); c.lineTo(x - 13, y + 14); c.lineTo(x + 13, y + 14); c.lineTo(x + 19, y - 6); c.quadraticCurveTo(x + 19, y - 19, x + 6, y - 21); c.closePath(); c.fillStyle = '#55c6f4'; c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x, y - 15); c.lineTo(x, y + 8); c.stroke();
+  c.beginPath(); c.ellipse(x, y - 30, 8.5, 10.5, 0, 0, TAU); c.fillStyle = '#8fe1ff'; c.fill(); c.stroke();
 }
 function fit() {
-  const w = innerWidth, h = innerHeight, sw = Math.min(w, h * .64);
-  $('stage').style.width = sw + 'px';
-  const d = Math.min(devicePixelRatio || 1, 2.5);
-  cv.width = sw * d; cv.height = h * d; k = cv.width / W; H = cv.height / k;
-  const top = 58, bot = H - 118, u = bot - top;
-  L = { top, bot, r1: top + u * .31, r2: top + u * .72, sub: { x: 318, y: top + 40 }, door: { x: 205, y: bot - 14 } };
-  L.lamps = [[92, top + 50], [335, L.r2 + 30], [40, L.r2 + 50]];
-  paintStreet();
+  const w = innerWidth, h = innerHeight, sw = Math.min(w, h * .64), d = Math.min(devicePixelRatio || 1, 2.5);
+  $('stage').style.width = sw + 'px'; cv.width = sw * d; cv.height = h * d; k = cv.width / W; H = cv.height / k;
+  E = { x: W / 2, r: Math.min(172, (H - 330) / 2) }; E.y = 100 + E.r + Math.max(0, (H - 330 - E.r * 2) * .3); paintBack();
 }
 
-/* ---------- sound: a few synthesised hits ---------- */
+/* ================= sound ================= */
 let ac;
-function snd(f0, f1, d, type = 'sine', v = .2) {
-  if (!ac) return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
-}
+function snd(f0, f1, d, type = 'sine', v = .15) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); }
+function drone() { if (!ac || G.hum) return; G.hum = 1; for (const f of [55, 82.6, 110.4]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = .022; o.connect(g).connect(ac.destination); o.start(); } }
 
-/* ---------- world ---------- */
-const COATS = ['#c9503f', '#d9a441', '#5c9a8b', '#8a6fb0', '#c97fa0', '#7a93b8'], SKINS = ['#ecc8a6', '#d9a77f', '#a8714c', '#f0c9ab', '#7a4f38'];
-function reset() {
-  Object.assign(G, { mode: 'play', t: 0, real: G.real || 0, focus: false, path: null, saved: 0, lost: 0, gone: 0, spared: 0, humanity: 1, spawned: 0,
-    nextCiv: 0, nextThreat: 3, nextPair: 0, step: 0, stepT: 0, moved: 0, shake: 0, say: '', sayT: 0, over: 0,
-    jon: { x: W / 2, y: (L.r1 + L.r2) / 2, a: -1.57, walk: 0, target: null }, civs: [], guns: [], shots: [], cars: [], falls: [], shields: [], bits: [], words: [], rings: [] });
-  tutorial(0);
+/* ================= simulation ================= */
+function reset(will) {
+  Object.assign(G, { mode: 'play', will, t: 0, focus: false, path: null, clock: 7, wisdom: .2, fear: .12, sus: 0, touches: 0, lessons: 0, alone: 0, vanished: 0, spark: 6, threads: [], ripples: [], news: null, echoes: [], moment: 0, unjust: 0, witness: null, met: 0, taught: false, step: 0, turned: 0, ending: 0, goal: null,
+    cities: CITIES.map(([name, lon, lat, line], i) => ({ i, name, lon, lat, line, v: vec(lon, lat), heat: rand(.05, .22), crisis: 0, near: 0, dark: 0 })) });
+  RIVALS.forEach(([a, b]) => { (G.cities[a].riv ||= []).push(G.cities[b]); (G.cities[b].riv ||= []).push(G.cities[a]); });
+  lesson1(0);
 }
-const say = (s, d = 5) => { G.say = s; G.sayT = d; };
-const word = (s, x, y, col = '#f2c418', size = 34) => G.words.push({ s, x: clamp(x, 60, W - 60), y, col, size, t: 0, a: rand(-.2, .2) });
-function burst(x, y, col, n = 26, v = 150) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(.2, 1) * v; G.bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rand(.4, 1.1), col, r: rand(1.5, 4) }); } }
-function addCiv(x = L.door.x + rand(-20, 20), y = L.door.y) {
-  const c = { x, y, a: -1.57, walk: 0, body: pick(COATS), legs: '#2b2a38', skin: pick(SKINS), hair: pick(['#3b2a1f', '#1f1a17', '#8c3a20', '#d6b05a']), sp: rand(38, 50), px: rand(150, 250), fear: 0, vx: 0, vy: 0 };
-  G.civs.push(c); G.spawned++; return c;
+const news = (s, city, d = 6) => { G.news = { s, city, t: d }; };
+const HELP = ['This is their world. Turn it with your thumb.', 'Berlin is close to a mistake. Touch the atom, then draw a circle around it. A whisper.', 'Now join two rivals. Touch the atom, then draw a line from Washington to Moscow.'];
+function lesson1(n) {
+  G.step = n; if (n < 3) news(HELP[n], null, 1e9);
+  if (n === 1) { G.cities[4].heat = .8; turnTo(G.cities[4]); }
+  if (n === 2) { G.cities[0].heat = .6; G.cities[5].heat = .6; G.goal = { lon: -22, lat: 48 }; }
+  if (n === 3) news('A zigzag teaches a lesson they will take for nature. It works. People die, and it leaves traces.', null, 10);
 }
-function addGun(x, y, aim = 2.8) { G.guns.push({ x, y, a: 0, aim, max: aim, body: pick(['#77737f', '#8a6d52', '#5f7f92']), legs: '#1d1b1c', skin: pick(SKINS), hat: pick(['#3a2f28', '#4a3b2a', '#343a45']), gun: 1 }); }
-function addCar() {
-  const right = Math.random() < .5, m = (L.r1 + L.r2) / 2, q = (L.r2 - L.r1) / 4;
-  G.cars.push({ x: right ? -70 : W + 70, y: right ? m + q : m - q, vx: right ? 130 : -130, vy: 0, a: right ? 0 : Math.PI, spin: 0, wait: 2.4, live: true, col: pick(['#e3b32c', '#b8402f', '#4c7fa8']), r: 30 });
-  snd(300, 420, .5, 'sawtooth', .05);
-}
-function addFall(x, y, t = 3.6) { G.falls.push({ x, y, t, max: t, r: 36 }); }
+const cool = (c, d) => { c.heat = clamp(c.heat - d, 0, 1); if (c.heat < .72) c.crisis = 0; };
+const trust = d => G.wisdom = clamp(G.wisdom + d, 0, 1), traceUp = d => G.sus = clamp(G.sus + d, 0, 1);
 
-function threat(kind, c) {
-  if (kind === 'car') return addCar();
-  if (kind === 'fall') {
-    const over = c.y < L.r1 - 4, tx = over ? L.sub.x : c.px, ty = over ? L.sub.y : L.r1 - 20, d = Math.hypot(tx - c.x, ty - c.y) || 1, go = Math.min(d, c.sp * 3.6);
-    return addFall(c.x + (tx - c.x) / d * go, c.y + (ty - c.y) / d * go);
+function will(kind, a, b) {
+  G.touches++; let line = pick(TOLD[kind]);
+  if (kind === 'whisper') { traceUp(.022 + (a.crisis ? .035 : 0) + a.near * .045); cool(a, a.crisis ? .5 : .65); a.near++; trust(-.008); G.ripples.push({ c: a, t: 0, max: 22, col: '127,227,255' }); snd(660, 880, 1.1, 'sine', .1); }
+  if (kind === 'nudge') { traceUp(.032 + (a.near + b.near) * .03); for (const c of [a, b]) { cool(c, .24); c.near += .7; G.ripples.push({ c, t: 0, max: 18, col: '127,227,255' }); } trust(.03 * (1 - G.wisdom) * (a.near + b.near > 1.4 ? .3 : 1)); G.threads = G.threads.filter(h => !(h.a === a && h.b === b || h.a === b && h.b === a)); G.threads.push({ a, b, t: 30, age: 0 }); snd(440, 660, .9, 'triangle', .12); }
+  if (kind === 'lesson') { G.lessons++; const guilty = a.heat > .6; if (!guilty) { G.unjust++; line = a.name + ' had done nothing. ' + line; } traceUp((guilty ? .13 : .2) + a.near * .03); for (const c of G.cities) cool(c, angle(a, c) < 65 ? 1 : .45); G.fear = clamp(G.fear + (guilty ? .3 : .2), 0, 1); trust(guilty ? -.05 : -.15); G.clock = Math.min(12, G.clock + (guilty ? 2 : 1)); a.dark = Math.min(1, a.dark + .6); a.near += 1; G.taught = true; G.ripples.push({ c: a, t: 0, max: 175, col: '255,154,60' }); snd(90, 30, 2.4, 'sawtooth', .2); G.shake = 9; }
+  news(line, a, 7);
+  if (G.step === 1 && kind === 'whisper') { const s = 1; setTimeout(() => G.step === s && lesson1(2), 3200); }
+  else if (G.step === 2 && kind === 'nudge') setTimeout(() => G.step === 2 && lesson1(3), 3200);
+}
+function update(rdt) {
+  G.real += rdt; if (G.goal) { const d = ((G.goal.lon - G.rot.lon + 540) % 360) - 180, q = 1 - Math.exp(-5 * rdt); G.rot.lon += d * q; G.rot.lat += (G.goal.lat - G.rot.lat) * q; if (Math.abs(d) < .5) G.goal = null; }
+  if (G.mode !== 'play') { if (G.mode === 'menu') G.rot.lon += rdt * 5; return; }
+  if (!G.drag) { G.rot.lon += G.spin * rdt; G.spin *= Math.exp(-3 * rdt); }
+  const dt = rdt * (G.focus ? CRAWL : 1); G.shake = Math.max(0, (G.shake || 0) - rdt * 9);
+  if (G.news && !G.focus && (G.news.t -= rdt) < 0) G.news = null;
+  for (const r of G.ripples) r.t += dt; G.ripples = G.ripples.filter(r => r.t < 3.4);
+  for (const h of G.threads) { h.t -= dt; h.age += dt; } G.threads = G.threads.filter(h => h.t > 0);
+  if (G.step < 3) { if (G.step === 0 && G.turned > 60) lesson1(1); return; }
+
+  G.t += dt; const era = G.t / ((END - START) * SECS_PER_YEAR);
+  const pace = (.0036 + .0056 * era) * (1 - .4 * G.wisdom) * (1 - .55 * G.fear);
+  for (const c of G.cities) { c.near = Math.max(0, c.near - dt / 34); c.heat = Math.min(1, c.heat + pace * dt * (.6 + (c.i * 7 % 5) * .2)); }
+  for (const h of G.threads) { const m = (h.a.heat + h.b.heat) / 2; for (const c of [h.a, h.b]) c.heat = clamp(c.heat + (m - c.heat) * .25 * dt - .012 * dt, 0, 1); }
+  if ((G.spark -= dt) < 0) { const c = pick(G.cities.filter(c => !c.crisis && c.heat > .1).sort((a, b) => b.heat - a.heat).slice(0, 7)) || pick(G.cities); c.heat = Math.min(1, c.heat + rand(.24, .4) * (1 - .4 * G.fear)); if (!G.news || G.news.t < 3) news(c.name + '. ' + c.line, c, 6); G.spark = rand(6, 9.5) * (1 - .3 * era) * (1 + G.wisdom * .5); }
+  for (const c of G.cities) {
+    if (c.heat >= 1 && !c.crisis) { c.crisis = 15; news(c.name + ' is on the brink.', c, 5); snd(220, 180, .7, 'square', .06); }
+    if (c.crisis && (c.crisis -= dt) <= 0) {
+      c.crisis = 0;
+      if (Math.random() < G.wisdom * .85 + .05) { c.heat = .15; trust(.035); G.alone++; news(c.name + '. ' + pick(TOLD.alone), c, 6); snd(520, 780, .6, 'triangle', .1); }
+      else { c.heat = .5; c.riv?.forEach(o => o.heat = Math.min(.98, o.heat + .2)); G.clock = Math.max(0, G.clock - 1); G.ripples.push({ c, t: 0, max: 40, col: '255,70,54' }); news(c.name + '. ' + pick(TOLD.worse), c, 6); snd(300, 70, .9, 'square', .1); G.shake = 5; }
+    }
   }
-  for (let i = 0; i < 12; i++) { // never on top of another gunman
-    const g = { x: pick([26, W - 26]), y: pick([rand(L.top + 90, L.r1 - 12), rand(L.r2 + 22, L.bot - 26)]) };
-    if (G.guns.every(o => dist(o, g) > 44)) return addGun(g.x, g.y);
-  }
+  const was = G.fear; G.fear = Math.max(.03, G.fear - .0042 * dt); if (G.taught && was > .2 && G.fear <= .2) { G.taught = false; news(TOLD.forget, null, 7); }
+  G.sus = Math.max(0, G.sus - .0011 * dt);
+  G.clock = Math.min(12, G.clock + .011 * dt * (1 - G.cities.reduce((s, c) => s + c.heat, 0) / G.cities.length));
+  if (G.met < 2 && !G.witness && G.sus > [.38, .66][G.met]) { G.witness = { ...WITNESS[G.met], c: pick(G.cities.filter(c => !c.dark)), t: 0 }; G.met++; turnTo(G.witness.c); news('Someone in ' + G.witness.c.name + ' has begun to suspect. Tap the eye.', G.witness.c, 9); snd(880, 440, .8, 'triangle', .1); }
+  if (G.witness) traceUp(.0065 * dt);
+  const year = START + G.t / SECS_PER_YEAR, e = G.echoes.find(e => e.y <= year);
+  if (e && (!G.news || G.news.t < 2)) { G.echoes.splice(G.echoes.indexOf(e), 1); news(e.s, null, 9); snd(520, 390, 1.2, 'triangle', .08); }
+  if (G.moment < MOMENTS.length && year >= MOMENTS[G.moment].year && !G.path && !G.drag) return moment(MOMENTS[G.moment++]);
+  if (G.clock <= .06) finish('midnight'); else if (G.sus >= .995) finish('known'); else if (era >= 1) finish('done');
+}
+function finish(how) {
+  G.mode = 'end'; const w = WILLS[G.will], met = w.of() >= w.goal;
+  const title = how === 'midnight' ? 'Midnight' : how === 'known' ? 'They know your name' : met ? 'Your will was done' : 'Not as you wished';
+  const world = how === 'midnight' ? 'The sky fills with light. From Mars it is a single, silent spark.'
+    : how === 'known' ? 'Your face is on every wall. They kneel, or they aim. No one will ever simply live again.'
+    : G.fear > .5 ? 'The streets are clean and very quiet. Parents teach their children not to look up.'
+    : G.wisdom > .6 ? 'They argue, loudly, and then they vote. A child looks at Mars and wonders who might live there.'
+    : G.lessons > 2 ? 'They have grown used to disaster. They build low, and close together.' : 'They think they were lucky. They are already arguing about whose luck it was.';
+  const hand = how === 'known' ? '' : G.sus < .3 ? ' No one will ever know you were here.' : ' A few people have a theory. No one listens yet.';
+  sheet(`<h2>${title}</h2><p>${world}${hand}</p><p>You reached down ${G.touches} times, and taught ${G.lessons} terrible ${G.lessons === 1 ? 'lesson' : 'lessons'}. They stepped back ${G.alone} ${G.alone === 1 ? 'time' : 'times'} without you.${G.vanished ? ' One chair is still empty.' : ''}${G.unjust ? ' The innocent paid for some of it. You remember each one.' : G.lessons ? ' Only the guilty paid. You were careful about that.' : ''}</p>`, [{ t: 'Begin again', d: 'It is always 1947 somewhere.', f: menu }]);
+}
+const apply = o => { trust(o.w || 0); G.fear = clamp(G.fear + (o.f || 0), 0, 1); traceUp(o.s || 0); G.clock = clamp(G.clock + (o.c || 0), .5, 12); if (o.f) G.taught = true; };
+function moment(m) {
+  G.mode = 'talk'; G.focus = false; turnTo(G.cities[m.city]); snd(130, 98, 2.2, 'triangle', .16);
+  sheet(`<h2>${m.title}</h2>${m.art}<p>${m.year}. ${m.text}</p>`, m.picks.map(o => ({ t: o.t, d: o.d, f() {
+    const lost = o.gamble && Math.random() > .45 + G.wisdom; apply(lost ? o.bad : o); (G.story ||= []).push(o.t);
+    if (o.echo && !lost) G.echoes.push({ y: m.year + o.echo[0], s: o.echo[1] });
+    hide(); G.mode = 'play'; news(lost ? o.bad.say : o.say, G.cities[m.city], 9); G.ripples.push({ c: G.cities[m.city], t: 0, max: 30, col: '241,231,204' });
+  } })));
+}
+function meet() {
+  const w = G.witness; G.mode = 'talk'; G.focus = false; G.path = null;
+  sheet(`<h2>Someone knows</h2><p>${w.name}. ${w.what}</p>`, ANSWERS.map(a => ({ ...a, f() { G.sus = clamp(G.sus + a.s, 0, 1); trust(a.w); G.vanished += a.gone || 0; G.witness = null; hide(); G.mode = 'play'; news(a.say, null, 8); snd(300, 200, 1, 'sine', .1); } })));
 }
 
-const STEPS = [
-  'Hold your thumb on the street. I will go to it.',
-  'Now tap somewhere. I am already there.',
-  'He is about to fire. Touch the atom, then draw a line through him.',
-  'Something is falling. Touch the atom, then draw a circle around her.',
-];
-function tutorial(n) {
-  G.step = n; G.stepT = 0;
-  if (n < 4) say(STEPS[n], 1e9);
-  if (n === 2) { const c = addCiv(215, L.r2 - 30); G.target = c; addGun(70, L.r1 - 30, 1); }
-  if (n === 3) { G.guns = G.guns.filter(g => g.ko); const c = G.civs[0] || addCiv(215, L.r2 - 40); c.x = clamp(c.x, 110, 280); c.y = clamp(c.y, L.r1 + 50, L.r2 - 20); addFall(c.x, c.y, 1.2); }
-  if (n === 4) { say('The men I push will get up again. A zigzag unmakes them for good. It costs me something.', 9); G.nextCiv = 1; G.nextThreat = 5; }
+/* ================= sheets ================= */
+const hide = () => { $('sheet').hidden = true; };
+function sheet(html, btns) { const s = $('sheet'); s.innerHTML = html + btns.map((b, i) => `<button data-i="${i}"><b>${b.t}</b>${b.d}</button>`).join(''); s.hidden = false; s.scrollTop = 0; s.querySelectorAll('button').forEach(b => b.onclick = () => btns[b.dataset.i].f()); }
+function menu() {
+  G.mode = 'menu';
+  sheet('<h1>The Quiet Hand</h1><p>1947. From Mars, you can see all of them. They must never see you. What is your will?</p>',
+    Object.entries(WILLS).map(([id, w]) => ({ t: w.name, d: w.blurb, f() { try { ac ||= new (window.AudioContext || webkitAudioContext)(); ac.resume(); drone(); } catch {} hide(); G.rot = { lon: 40, lat: 30 }; reset(id); } })));
 }
 
-function hurtCiv(c, how) {
-  if (c.down) return;
-  if (G.step < 4) return; // nobody is lost while you are learning
-  c.down = true; G.lost++; G.shake = 8; word(how, c.x, c.y - 20, '#ff5a4a'); snd(140, 40, .5, 'square', .12);
-  say(pick(['I saw this. I was seeing it already.', 'Thirty feet away. It may as well be Mars.', 'They will ask why I did nothing.']), 3.5);
-}
-function koGun(g, dx = 0, dy = 0) { if (g.ko) return; g.ko = true; g.out = 13; g.vx = dx * 330; g.vy = dy * 330; g.a = Math.atan2(dy, dx); if (!g.met) G.spared++; g.met = true; word('THOOM', g.x, g.y - 18); }
-
-/* ---------- gestures ---------- */
+/* ================= gestures ================= */
 function read(p) {
-  let len = 0; for (let i = 1; i < p.length; i++) len += dist(p[i], p[i - 1]);
-  if (len < 36) return null;
+  let len = 0; for (let i = 1; i < p.length; i++) len += dist(p[i], p[i - 1]); if (len < 34) return null;
   const n = 24, q = [p[0]]; let need = len / n, acc = 0, prev = p[0];
   for (let i = 1; i < p.length;) { const d = dist(prev, p[i]); if (acc + d >= need && d) { const f = (need - acc) / d; prev = { x: prev.x + (p[i].x - prev.x) * f, y: prev.y + (p[i].y - prev.y) * f }; q.push(prev); acc = 0; } else { acc += d; prev = p[i++]; } }
   let turn = 0, abs = 0;
   for (let i = 2; i < q.length; i++) { let d = Math.atan2(q[i].y - q[i - 1].y, q[i].x - q[i - 1].x) - Math.atan2(q[i - 1].y - q[i - 2].y, q[i - 1].x - q[i - 2].x); d = Math.atan2(Math.sin(d), Math.cos(d)); turn += d; abs += Math.abs(d); }
-  const chord = dist(p[0], p[p.length - 1]) / len, xs = p.map(a => a.x), ys = p.map(a => a.y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const o = { a: p[0], b: p[p.length - 1], x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.hypot(x1 - x0, y1 - y0) / 2 };
-  if (chord > .85) o.kind = 'push';
-  else if (Math.abs(turn) > 3.7 && Math.abs(turn) / abs > .6 && chord < .4) o.kind = 'shield';
-  else if (abs > 2.6) o.kind = 'unmake';
-  else o.kind = chord > .6 ? 'push' : 'shield';
+  const chord = dist(p[0], p[p.length - 1]) / len, xs = p.map(a => a.x), ys = p.map(a => a.y), o = { a: p[0], b: p[p.length - 1], x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  o.kind = chord > .85 ? 'nudge' : Math.abs(turn) > 3.7 && Math.abs(turn) / abs > .6 && chord < .4 ? 'whisper' : abs > 2.6 ? 'lesson' : chord > .6 ? 'nudge' : 'whisper';
   return o;
 }
-function cast(g) {
-  const { kind } = g; G.jon.a = Math.atan2(g.y - G.jon.y, g.x - G.jon.x); G.cast = kind;
-  if (kind === 'push') {
-    const d = dist(g.a, g.b) || 1, dx = (g.b.x - g.a.x) / d, dy = (g.b.y - g.a.y) / d;
-    const hit = (o, w = 46) => { const u = (o.x - g.a.x) * dx + (o.y - g.a.y) * dy, v = Math.abs((o.x - g.a.x) * dy - (o.y - g.a.y) * dx); return u > -45 && u < d + 60 && v < w; };
-    G.guns.filter(o => hit(o)).forEach(o => koGun(o, dx, dy));
-    G.shots.filter(o => hit(o)).forEach(o => { o.vx = dx * 420; o.vy = dy * 420; o.mine = true; });
-    G.cars.filter(o => hit(o, 62)).forEach(o => { o.vx = dx * 420; o.vy = dy * 420; o.spin = rand(3, 6) * pick([-1, 1]); o.wait = 0; o.mine = true; word('KRUNCH', o.x, o.y - 20); });
-    G.falls.filter(o => hit(o, 56)).forEach(o => { o.x += dx * 150; o.y += dy * 150; });
-    G.civs.filter(o => !o.down && hit(o)).forEach(o => { o.vx = dx * 260; o.vy = dy * 260; });
-    G.rings.push({ kind, a: g.a, b: g.b, dx, dy, t: 0 }); snd(180, 50, .35, 'triangle', .35); G.shake = 5;
-  } else if (kind === 'shield') {
-    const r = clamp(g.r * .8, 38, 84); G.shields.push({ x: g.x, y: g.y, r, t: 6 }); snd(320, 640, .6, 'sine', .2);
-    if (G.shields.length > 2) G.shields.shift();
-  } else {
-    const r = Math.max(56, g.r * 1.05), near = o => Math.hypot(o.x - g.x, o.y - g.y) < r + (o.r || 0);
-    let men = 0, things = 0;
-    G.guns = G.guns.filter(o => { if (o.ko || !near(o)) return true; men++; burst(o.x, o.y, '#bff1ff', 46); });
-    for (const key of ['cars', 'shots', 'falls']) G[key] = G[key].filter(o => { if (!near(o)) return true; things++; burst(o.x, o.y, '#7fe3ff', 26); });
-    G.gone += men; G.humanity = clamp(G.humanity - men * .17 - (things ? .05 : 0), 0, 1);
-    G.civs.forEach(c => { if (men && dist(c, g) < 170) c.fear = 1.8; });
-    G.rings.push({ kind, x: g.x, y: g.y, r, t: 0 }); snd(900, 60, .8, 'sawtooth', .12); G.shake = 9;
-    if (men) say(pick(['He had a name. I could list his atoms instead.', 'It is quieter now. They are looking at me.', 'A living body and a dead one: the same particles.']), 3.5);
-  }
-  if (G.step === 2 && G.guns.every(o => o.ko)) setTimeout(() => G.step === 2 && tutorial(3), 1300);
-  if (G.step === 3 && (kind === 'shield' ? G.falls.some(f => G.shields.some(s => dist(s, f) < s.r + 20)) : true)) G.stepT = -99;
+const near = (p, r) => G.cities.map(c => ({ c, p: proj(c.lon, c.lat) })).filter(o => o.p.z > .08 && dist(o.p, p) < r).sort((a, b) => dist(a.p, p) - dist(b.p, p))[0]?.c;
+function aim(g) { // which cities would this gesture touch?
+  if (g.kind === 'nudge') { const a = near(g.a, 46), b = near(g.b, 46); return a && b && a !== b ? [a, b] : null; }
+  const a = near(g, 48); return a ? [a] : null;
 }
 
-/* ---------- update ---------- */
-function update(rdt) {
-  G.real += rdt;
-  if (G.mode !== 'play') return;
-  const waiting = (G.step === 2 && G.guns.some(g => !g.ko)) || (G.step === 3 && G.stepT >= 0);
-  const dt = rdt * (G.focus ? CRAWL : waiting ? 0 : 1), j = G.jon;
-  G.t += dt; G.shake = Math.max(0, G.shake - rdt * 22);
-  if ((G.sayT -= rdt) < 0) G.say = '';
-  // Jon follows the thumb, stopping just above it so he is never hidden
-  j.moving = false;
-  if (j.target && !G.focus && performance.now() - j.downAt > 130) {
-    const tx = clamp(j.target.x, 14, W - 14), ty = clamp(j.target.y - 46, L.top + 14, L.bot - 12), d = Math.hypot(tx - j.x, ty - j.y);
-    if (d > 3) { const s = Math.min(d, 270 * rdt); j.x += (tx - j.x) / d * s; j.y += (ty - j.y) / d * s; j.a = Math.atan2(ty - j.y, tx - j.x); j.walk += rdt * 12; j.moving = true; G.moved += s; }
-    if (G.step === 0 && G.moved > 110) tutorial(1);
-  }
-  if (G.step === 4) {
-    if (G.spawned < TOTAL && (G.nextCiv -= dt) < 0) { addCiv(); G.nextCiv = rand(4.6, 6.2); }
-    const live = G.civs.filter(c => !c.down);
-    if (live.length && (G.nextThreat -= dt) < 0) {
-      const c = pick(live), kind = pick(['gun', 'gun', 'gun', 'car', 'car', 'fall', 'fall']);
-      threat(kind, c);
-      // Once the street is busy, trouble comes in pairs, in different places: which first?
-      if (G.spawned > 4 && G.nextPair-- <= 0) { threat(kind === 'gun' ? pick(['car', 'fall']) : 'gun', live.find(o => o !== c) || c); G.nextPair = 1; }
-      G.nextThreat = Math.max(2.1, 4.8 - G.spawned * .22) * rand(.8, 1.2);
-    }
-    if (G.spawned >= TOTAL && !live.length && (G.over += rdt) > 1.6) finish();
-  }
-  for (const s of G.shields) s.t -= dt;
-  G.shields = G.shields.filter(s => s.t > 0);
-  const inShield = o => G.shields.find(s => Math.hypot(s.x - o.x, s.y - o.y) < s.r + 4);
-
-  for (const c of G.civs) {
-    if (c.down) continue;
-    c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= Math.exp(-5 * dt); c.vy *= Math.exp(-5 * dt);
-    c.x = clamp(c.x, 14, W - 14); c.y = clamp(c.y, L.top + 14, L.bot - 8);
-    if ((c.fear -= dt) > 0) { c.moving = false; continue; }
-    if (G.step < 4 && c.y < L.r1 + 60) { c.moving = false; continue; }
-    const over = c.y < L.r1 - 4, tx = over ? L.sub.x : c.px, ty = over ? L.sub.y : L.r1 - 20, d = Math.hypot(tx - c.x, ty - c.y) || 1;
-    c.x += (tx - c.x) / d * c.sp * dt; c.y += (ty - c.y) / d * c.sp * dt; c.a = Math.atan2(ty - c.y, tx - c.x); c.walk += dt * 9; c.moving = true;
-    if (Math.hypot(L.sub.x - c.x, L.sub.y - c.y) < 22) { c.safe = true; G.saved++; word('SAFE', L.sub.x - 24, L.sub.y + 12, '#9ff0c8', 26); snd(520, 780, .18, 'triangle', .15); }
-  }
-  G.civs = G.civs.filter(c => !c.safe);
-
-  for (const g of G.guns) {
-    if (g.ko && G.step === 4 && (g.out -= dt) < 0) { g.ko = false; g.aim = g.max = 3.2; g.tgt = null; word('UGH...', g.x, g.y - 22, '#ff9a3c', 26); }
-    if (g.ko) { g.x = clamp(g.x + g.vx * dt, 16, W - 16); g.y = clamp(g.y + g.vy * dt, L.top + 16, L.bot - 12); g.vx *= Math.exp(-5 * dt); g.vy *= Math.exp(-5 * dt); continue; }
-    if (dist(g, j) < 24) { const d = dist(g, j) || 1; koGun(g, (g.x - j.x) / d, (g.y - j.y) / d); continue; }
-    if (!g.tgt || g.tgt.down || g.tgt.safe) g.tgt = G.civs.filter(c => !c.down).sort((a, b) => dist(a, g) - dist(b, g))[0];
-    if (!g.tgt) continue;
-    g.a = Math.atan2(g.tgt.y - g.y, g.tgt.x - g.x);
-    if ((g.aim -= dt) < 0) { G.shots.push({ x: g.x + Math.cos(g.a) * 26, y: g.y + Math.sin(g.a) * 26, vx: Math.cos(g.a) * 135, vy: Math.sin(g.a) * 135 }); g.aim = g.max = 3.8; word('BLAM', g.x, g.y - 22, '#ff9a3c', 28); snd(240, 60, .16, 'square', .1); }
-  }
-  G.shots = G.shots.filter(s => {
-    s.x += s.vx * dt; s.y += s.vy * dt;
-    if (Math.hypot(s.x - j.x, s.y - j.y) < 18 && !s.mine) { burst(s.x, s.y, '#bff1ff', 8, 80); word('TINK', j.x, j.y - 24, '#bff1ff', 22); snd(1400, 900, .1, 'triangle', .1); return false; }
-    if (!s.mine && inShield(s)) { burst(s.x, s.y, '#7fe3ff', 8, 80); return false; }
-    if (s.mine) { const g = G.guns.find(g => !g.ko && dist(g, s) < 18); if (g) { koGun(g, s.vx / 420, s.vy / 420); return false; } }
-    else { const c = G.civs.find(c => !c.down && dist(c, s) < 13); if (c) { hurtCiv(c, 'NO!'); return false; } }
-    return s.x > -20 && s.x < W + 20 && s.y > L.top && s.y < L.bot;
-  });
-  G.cars = G.cars.filter(c => {
-    if ((c.wait -= dt) > 0) return true;
-    c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.spin * dt;
-    if (c.mine) { c.vx *= Math.exp(-1.6 * dt); c.vy *= Math.exp(-1.6 * dt); c.spin *= Math.exp(-2 * dt); c.dead = (c.dead || 0) + dt; }
-    else if (c.live && (Math.hypot(c.x - j.x, c.y - j.y) < 40 || G.shields.some(s => dist(s, c) < s.r + 28))) {
-      c.live = false; c.mine = true; c.vx *= -.25; c.crush = 1; G.shake = 10; word('KRUNCH', c.x, c.y - 22); burst(c.x, c.y, '#ffd98a', 20); snd(120, 35, .5, 'square', .2);
-    }
-    if (Math.hypot(c.vx, c.vy) > 90 && !c.crush && !c.mine) for (const p of G.civs) if (!p.down && Math.abs(p.x - c.x) < 38 && Math.abs(p.y - c.y) < 24) hurtCiv(p, 'NO!');
-    return c.x > -120 && c.x < W + 120 && (c.dead || 0) < 4;
-  });
-  G.falls = G.falls.filter(f => {
-    if ((f.t -= dt) > 0) return true;
-    const safe = G.shields.some(s => dist(s, f) < s.r + 20) || dist(j, f) < 30;
-    G.shake = 11; word(safe ? 'KRAK' : 'CRASH', f.x, f.y - 24); burst(f.x, f.y, '#b98a6a', 28, 190); snd(100, 30, .6, 'square', .25);
-    if (!safe) G.civs.forEach(c => dist(c, f) < f.r + 6 && hurtCiv(c, 'NO!'));
-    return false;
-  });
-  if (G.step === 3 && G.stepT < 0 && !G.falls.length && (G.stepT += rdt) > -98) tutorial(4);
-  for (const b of G.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.t -= dt; }
-  G.bits = G.bits.filter(b => b.t > 0);
-  for (const w of G.words) w.t += rdt; G.words = G.words.filter(w => w.t < .9);
-  for (const r of G.rings) r.t += rdt; G.rings = G.rings.filter(r => r.t < .5);
+/* ================= render ================= */
+const COL = { whisper: '#7fe3ff', nudge: '#7fe3ff', lesson: '#ff9a3c' };
+function globe(c, t) {
+  glow(c, E.x, E.y, E.r * 1.45, '#2f78c8', .55);
+  if (G.sus > .02) glow(c, E.x, E.y, E.r * 1.3, '#7fe3ff', G.sus * .5);
+  c.save(); circ(c, E.x, E.y, E.r); c.clip();
+  const g = c.createRadialGradient(E.x - E.r * .4, E.y - E.r * .45, 10, E.x, E.y, E.r * 1.1); g.addColorStop(0, '#3f9cc0'); g.addColorStop(.6, '#1d5f8c'); g.addColorStop(1, '#0f3157'); c.fillStyle = g; c.fillRect(E.x - E.r, E.y - E.r, E.r * 2, E.r * 2);
+  c.strokeStyle = 'rgba(210,240,255,.12)'; c.lineWidth = 1;
+  for (let lon = -180; lon < 180; lon += 30) { const p = []; for (let a = -80; a <= 80; a += 8) p.push([lon, a]); trace(c, p); c.stroke(); }
+  for (let lat = -60; lat <= 60; lat += 30) { const p = []; for (let a = -180; a <= 180; a += 8) p.push([a, lat]); trace(c, p); c.stroke(); }
+  c.lineJoin = 'round';
+  for (const f of LAND) { let any = false; c.beginPath(); f.forEach(([a, b], i) => { const p = proj(a, b); let { x, y } = p; if (p.z < 0) { const d = Math.hypot(x - E.x, y - E.y) || 1; x = E.x + (x - E.x) / d * (E.r + 4); y = E.y + (y - E.y) / d * (E.r + 4); } else any = true; i ? c.lineTo(x, y) : c.moveTo(x, y); }); if (!any) continue; c.closePath(); c.fillStyle = '#d2a95c'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke(); }
+  // ice, clouds, then shadow in halftone
+  c.fillStyle = '#e9f1ec'; c.strokeStyle = INK; c.lineWidth = 2; for (const s of [1, -1]) { const p = proj(0, 90 * s); if (p.z > -.2) { c.beginPath(); for (let a = 0; a <= 360; a += 12) { const q = proj(a, s * (80 + Math.sin(a * .1) * 3)); a ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); } c.fill(); c.stroke(); } }
+  c.fillStyle = 'rgba(8,8,30,.62)'; for (let y = E.y - E.r, j = 0; y < E.y + E.r; y += 5, j++) for (let x = E.x - E.r + j % 2 * 2.5; x < E.x + E.r; x += 5) { const d = ((x - E.x) * .75 + (y - E.y) * .66) / E.r, r = clamp((d - .12) * 3.4, 0, 2.7); if (r > .35) c.fillRect(x - r, y - r, r * 2, r * 2); }
+  c.restore(); c.strokeStyle = INK; c.lineWidth = 5; circ(c, E.x, E.y, E.r); c.stroke(); c.strokeStyle = 'rgba(150,215,255,.75)'; c.lineWidth = 1.5; circ(c, E.x, E.y, E.r + 3); c.stroke();
 }
-function finish() {
-  G.mode = 'end'; const n = G.saved, h = G.humanity;
-  $('endT').textContent = n === TOTAL ? 'Every last one' : n > 6 ? n + ' walked home' : n ? 'Only ' + n : 'An empty street';
-  $('endP').textContent = `${n} of ${TOTAL} people reached the subway. You knocked out ${G.spared} and unmade ${G.gone}. ` +
-    (n < 5 ? 'You were there for all of it. That is the part they will not forgive.' : h > .85 ? 'A child waved at you from the stairs. You waved back.' : h > .45 ? 'They thanked you, from a distance.' : 'No one looked at you as they left. You noticed that you did not mind.');
-  $('end').hidden = false;
-}
-
-/* ---------- render ---------- */
-const rain = Array.from({ length: 80 }, () => ({ x: rand(0, W), y: rand(0, 1000), s: rand(.7, 1.3) }));
-function shapeOf(g) { return g && { push: ['PUSH', '#7fe3ff'], shield: ['SHIELD', '#7fe3ff'], unmake: ['UNMAKE', '#ff9a3c'] }[g.kind]; }
+function eye(c, x, y, t) { c.fillStyle = '#f2c418'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 17, y); c.quadraticCurveTo(x, y - 17, x + 17, y); c.quadraticCurveTo(x, y + 17, x - 17, y); c.closePath(); c.fill(); c.stroke(); c.fillStyle = INK; circ(c, x + Math.sin(t) * 3, y, 5); c.fill(); }
+function limb(p, out = 14) { const d = Math.hypot(p.x - E.x, p.y - E.y) || 1; return { x: E.x + (p.x - E.x) / d * (E.r + out), y: E.y + (p.y - E.y) / d * (E.r + out), a: Math.atan2(p.y - E.y, p.x - E.x) }; }
 function draw() {
-  const c = ctx, t = G.real || 0; c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
-  if (G.shake && !calm) c.translate(rand(-1, 1) * G.shake * .5, rand(-1, 1) * G.shake * .5);
-  c.drawImage(bg, 0, 0, W, H);
-  const P = G.mode !== 'cover';
-  if (P) {
-    for (const f of G.falls) { const p = 1 - f.t / f.max; c.fillStyle = `rgba(0,0,0,${.2 + p * .4})`; circ(c, f.x, f.y, f.r * (.4 + p * .6)); c.fill(); c.strokeStyle = '#ff5a4a'; c.lineWidth = 3; c.setLineDash([8, 6]); circ(c, f.x, f.y, f.r); c.stroke(); c.setLineDash([]); }
-    for (const q of G.cars) if (q.wait > 0) { const l = q.vx > 0; c.fillStyle = `rgba(255,90,74,${.16 + .1 * Math.sin(t * 14)})`; c.fillRect(0, q.y - 24, W, 48); c.fillStyle = '#ff5a4a'; c.strokeStyle = INK; c.lineWidth = 3; const x = l ? 14 : W - 14, s = l ? 1 : -1; c.beginPath(); c.moveTo(x, q.y - 15); c.lineTo(x + 24 * s, q.y); c.lineTo(x, q.y + 15); c.closePath(); c.fill(); c.stroke(); }
-    for (const g of G.guns) if (g.ko) { figure(c, { ...g, down: 1, alpha: .75, a: g.a }); if (g.out < 5) { c.strokeStyle = '#ff9a3c'; c.lineWidth = 3; c.beginPath(); c.arc(g.x, g.y, 30, -TAU / 4, -TAU / 4 + TAU * (1 - g.out / 5)); c.stroke(); } }
-    for (const p of G.civs) figure(c, p.down ? { ...p, alpha: .6 } : p);
-    for (const p of G.civs) if (p.fear > 0 && !p.down) { c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 4; c.font = '24px Bangers,sans-serif'; c.textAlign = 'center'; c.strokeText('!', p.x, p.y - 26); c.fillText('!', p.x, p.y - 26); }
-    for (const g of G.guns) if (!g.ko) {
-      if (g.tgt) { const f = 1 - g.aim / g.max, d = dist(g, g.tgt) - 34; c.strokeStyle = `rgba(255,70,54,${.35 + f * .6})`; c.lineWidth = 1 + f * 2.5; c.setLineDash([7, 5]); c.beginPath(); c.moveTo(g.x + Math.cos(g.a) * 28, g.y + Math.sin(g.a) * 28); c.lineTo(g.x + Math.cos(g.a) * (d + 20), g.y + Math.sin(g.a) * (d + 20)); c.stroke(); c.setLineDash([]); }
-      figure(c, g);
-    }
-    for (const q of G.cars) if (q.wait <= 0) car(c, q);
-    for (const s of G.shots) { const a = Math.atan2(s.vy, s.vx); glow(c, s.x, s.y, 20, '#ffb347', .8); c.strokeStyle = INK; c.lineWidth = 7; c.lineCap = 'round'; const l = (w, n) => { c.lineWidth = w; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - Math.cos(a) * n, s.y - Math.sin(a) * n); c.stroke(); }; l(6, 13); c.strokeStyle = '#ffe9a8'; l(3, 13); }
-    for (const f of G.falls) { const p = 1 - f.t / f.max, y = f.y - (1 - p) * 190, s = 1 + (1 - p) * .5; c.save(); c.translate(f.x, y); c.rotate(p * 2); c.scale(s, s); c.fillStyle = '#9c6a52'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(-20, -14); c.lineTo(4, -20); c.lineTo(22, -6); c.lineTo(16, 16); c.lineTo(-12, 19); c.closePath(); c.fill(); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(-16, -2); c.lineTo(19, 3); c.moveTo(-2, -17); c.lineTo(0, 0); c.lineTo(-4, 17); c.stroke(); c.restore(); }
+  const c = ctx, t = G.real; c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1; if (G.shake) c.translate(rand(-.4, .4) * G.shake, rand(-.4, .4) * G.shake);
+  c.drawImage(bg, 0, 0, W, H); palace(c, t); globe(c, t); if (!G.cities || G.mode === 'menu') return;
+  if (G.focus) { c.fillStyle = 'rgba(6,16,48,.42)'; c.fillRect(-10, -10, W + 20, H + 20); }
+  c.save(); c.lineCap = 'round';
+  for (const h of G.threads) { c.strokeStyle = `rgba(150,235,255,${Math.min(1, h.t / 8) * .85})`; c.lineWidth = 2.5; arc(c, h.a, h.b, Math.min(1, h.age)); }
+  for (const r of G.ripples) for (let i = 0; i < 3; i++) { const q = r.t / 3.4 - i * .13; if (q > 0) { c.strokeStyle = `rgba(${r.col},${(1 - q) * .9})`; c.lineWidth = 4 - i; ripple(c, r.c, 1 + q * r.max); } } c.restore();
+  const shown = G.cities.map(q => ({ q, p: proj(q.lon, q.lat) }));
+  for (const { q, p } of shown) {
+    if (p.z < .04) { if (q.crisis) { const l = limb(p); c.save(); c.translate(l.x, l.y); c.rotate(l.a); c.fillStyle = '#ff5a4a'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(11, 0); c.lineTo(-7, -11); c.lineTo(-7, 11); c.closePath(); c.fill(); c.stroke(); c.restore(); } continue; }
+    const h = q.heat, r = 5 + h * 3; glow(c, p.x, p.y, 16 + h * 26, h > .6 ? '#ff4a36' : '#ffcf6b', (q.dark ? .25 : .5) + h * .4 + (q.crisis ? Math.sin(t * 9) * .2 : 0));
+    c.fillStyle = q.dark > .5 && h < .3 ? '#5b5248' : h > .85 ? '#ff3f2e' : h > .6 ? '#ff7a3c' : h > .35 ? '#ffb545' : '#fff0b8'; c.strokeStyle = INK; c.lineWidth = 2.5; circ(c, p.x, p.y, r); c.fill(); c.stroke();
+    if (q.crisis) { c.strokeStyle = INK; c.lineWidth = 7; circ(c, p.x, p.y, 17); c.stroke(); c.strokeStyle = '#ff5a4a'; c.lineWidth = 4; c.beginPath(); c.arc(p.x, p.y, 17, -TAU / 4, -TAU / 4 + TAU * q.crisis / 15); c.stroke(); }
+    if (h > .55 || G.focus || G.news?.city === q) label(c, q.name, p.x, p.y + (q.crisis ? 30 : 19), 17, h > .6 ? '#ffb59a' : PAPER);
   }
-  // rain hangs in the air when time does
-  c.strokeStyle = 'rgba(190,215,255,.3)'; c.lineWidth = 1.2; c.beginPath();
-  for (const r of rain) { const y = (r.y + (P ? G.t : t) * 520 * r.s) % (H + 30) - 15; c.moveTo(r.x, y); c.lineTo(r.x - 3, y + 13); } c.stroke();
-  // colour leaves the world as his humanity does
-  if (P && G.humanity < 1) { c.save(); c.globalCompositeOperation = 'saturation'; c.globalAlpha = 1 - G.humanity; c.fillStyle = '#808080'; c.fillRect(-20, -20, W + 40, H + 40); c.restore(); }
-  if (P && G.focus) { c.fillStyle = 'rgba(8,24,58,.5)'; c.fillRect(-20, -20, W + 40, H + 40); }
-  if (P) {
-    for (const s of G.shields) { const a = Math.min(1, s.t); glow(c, s.x, s.y, s.r * 1.5, '#2fa8ff', .4 * a); c.globalAlpha = a; c.strokeStyle = INK; c.lineWidth = 6; circ(c, s.x, s.y, s.r); c.stroke(); c.strokeStyle = '#9fe9ff'; c.lineWidth = 3; c.stroke(); c.lineWidth = 1.2; ell(c, s.x, s.y, s.r, s.r * .36, t); c.stroke(); ell(c, s.x, s.y, s.r, s.r * .36, t + 1.57); c.stroke(); c.globalAlpha = 1; }
-    for (const r of G.rings) { const p = r.t / .5; c.globalAlpha = 1 - p; if (r.kind === 'push') { c.strokeStyle = '#dff8ff'; for (let i = -2; i <= 2; i++) { const ox = -r.dy * i * 18, oy = r.dx * i * 18, u = p * 70; c.lineWidth = 6 - Math.abs(i) * 2 + .5; c.beginPath(); c.moveTo(r.a.x + ox + r.dx * u, r.a.y + oy + r.dy * u); c.lineTo(r.b.x + ox + r.dx * u, r.b.y + oy + r.dy * u); c.stroke(); } } else { glow(c, r.x, r.y, r.r * 1.8, '#dff8ff', 1 - p); c.strokeStyle = '#fff'; c.lineWidth = 10 * (1 - p); circ(c, r.x, r.y, r.r * (.4 + p * .8)); c.stroke(); } c.globalAlpha = 1; }
-    for (const b of G.bits) { c.globalAlpha = Math.min(1, b.t * 2); c.fillStyle = b.col; circ(c, b.x, b.y, b.r); c.fill(); } c.globalAlpha = 1;
-  }
-  if (!P) return portrait(c, W / 2, H * .24, t);
-  const j = G.jon;
-  glow(c, j.x, j.y, 70, '#2fa8ff', .6 + Math.sin(t * 2.2) * .06);
-  figure(c, { ...j, s: 1.18, skin: '#8fe1ff', body: '#55c6f4', legs: '#3aa6dc', ink: '#0b2c4c', mark: 1 });
-  glow(c, j.x, j.y, 26, '#bff1ff', .22);
-  for (const w of G.words) { const p = Math.min(1, w.t * 7); c.save(); c.translate(w.x, w.y - w.t * 14); c.rotate(w.a); c.scale(.5 + p * .5, .5 + p * .5); c.globalAlpha = clamp((.9 - w.t) * 4, 0, 1); c.font = w.size + 'px Bangers,Impact,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 7; c.strokeText(w.s, 0, 0); c.fillStyle = w.col; c.fillText(w.s, 0, 0); c.restore(); }
+  if (G.witness) { const p = proj(G.witness.c.lon, G.witness.c.lat), l = p.z > .04 ? { x: p.x, y: p.y - 28 } : limb(p, 20); G.witness.at = l; eye(c, l.x, l.y, t); }
   if (G.path && G.path.length > 1) {
-    const g = read(G.path), sh = shapeOf(g), col = sh ? sh[1] : '#eefbff';
-    c.lineJoin = c.lineCap = 'round'; c.beginPath(); G.path.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y));
-    c.strokeStyle = INK; c.lineWidth = 12; c.stroke(); c.strokeStyle = col; c.lineWidth = 6; c.stroke(); c.lineCap = 'butt';
-    if (sh) { c.font = '30px Bangers,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = INK; c.lineWidth = 6; const y = Math.max(L.top + 24, Math.min(...G.path.map(p => p.y)) - 30); c.strokeText(sh[0], g.x, y); c.fillStyle = col; c.fillText(sh[0], g.x, y); }
+    const g = read(G.path), on = g && aim(g), col = on ? COL[g.kind] : 'rgba(238,251,255,.7)'; c.lineJoin = c.lineCap = 'round'; c.beginPath(); G.path.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.strokeStyle = INK; c.lineWidth = 11; c.stroke(); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.lineCap = 'butt';
+    if (on) { on.forEach(q => { const p = proj(q.lon, q.lat); c.strokeStyle = '#fff'; c.lineWidth = 3; circ(c, p.x, p.y, 13); c.stroke(); }); label(c, g.kind.toUpperCase(), W / 2, E.y + E.r + 22, 32, col); }
   }
-  hud(c, t);
+  if (G.mode === 'play') hud(c, t);
 }
-// The cover: Jon from the front, half of him in inked shadow.
-function portrait(c, x, y, t) {
-  glow(c, x, y + 10, 250, '#2fa8ff', .75);
-  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 5;
-  const body = () => { c.beginPath(); c.moveTo(-34, 58); c.quadraticCurveTo(-40, 92, -92, 102); c.quadraticCurveTo(-138, 112, -146, 190); c.lineTo(-150, 330); c.lineTo(150, 330); c.lineTo(146, 190); c.quadraticCurveTo(138, 112, 92, 102); c.quadraticCurveTo(40, 92, 34, 58); c.closePath(); };
-  const head = () => { c.beginPath(); c.moveTo(0, -86); c.bezierCurveTo(46, -86, 62, -52, 57, -8); c.bezierCurveTo(54, 32, 34, 76, 0, 78); c.bezierCurveTo(-34, 76, -54, 32, -57, -8); c.bezierCurveTo(-62, -52, -46, -86, 0, -86); c.closePath(); };
-  const shade = (path, col) => { c.save(); path(); c.clip(); c.fillStyle = col; c.beginPath(); c.moveTo(10, -120); c.bezierCurveTo(34, -60, 4, -20, 16, 14); c.bezierCurveTo(10, 40, 24, 70, 14, 110); c.quadraticCurveTo(30, 200, 10, 340); c.lineTo(200, 340); c.lineTo(200, -120); c.fill(); c.restore(); };
-  body(); c.fillStyle = '#4fc0f2'; c.fill(); shade(body, '#1b6fb0'); body(); c.stroke();
-  c.lineWidth = 3; c.beginPath(); c.moveTo(-78, 126); c.quadraticCurveTo(-30, 118, -6, 134); c.moveTo(78, 126); c.quadraticCurveTo(30, 118, 6, 134); c.moveTo(0, 150); c.lineTo(0, 240); c.stroke(); c.lineWidth = 5;
-  for (const s of [-1, 1]) { ell(c, s * 58, 4, 9, 18, s * .15); c.fillStyle = s < 0 ? '#6fd3fb' : '#1b6fb0'; c.fill(); c.stroke(); }
-  head(); c.fillStyle = '#8fe1ff'; c.fill(); shade(head, '#2f8fd0'); head(); c.stroke();
-  c.lineWidth = 4; c.lineCap = 'round'; c.beginPath();
-  for (const s of [-1, 1]) { c.moveTo(s * 12, -10); c.quadraticCurveTo(s * 28, -20, s * 44, -10); }
-  c.moveTo(-4, 2); c.lineTo(-8, 28); c.lineTo(5, 31); c.moveTo(-18, 50); c.quadraticCurveTo(0, 46, 18, 50); c.stroke();
-  for (const s of [-1, 1]) { ell(c, s * 27, 1, 12, 6, s * .08); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.5; c.stroke(); }
-  c.restore(); for (const s of [-1, 1]) glow(c, x + s * 27, y + 1, 34, '#dff8ff', .5 + Math.sin(t * 2) * .1);
-  hydrogen(c, x, y - 48, 12, '#fff', t * 1.4, 2.5);
-}
-function car(c, q) {
-  c.save(); c.translate(q.x, q.y); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(-32, -14, 72, 38); c.rotate(q.a); c.strokeStyle = INK; c.lineWidth = 3;
-  const n = q.crush ? 14 : 0, B = (x, y, w, h, r, f) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = f; c.fill(); c.stroke(); };
-  B(-38, -19, 76 - n, 38, 9, q.col); B(-20, -15, 36, 30, 5, '#1a2436'); B(-14, -14, 22, 28, 4, q.col);
-  c.fillStyle = '#fff3c4'; c.fillRect(32 - n, -15, 5, 8); c.fillRect(32 - n, 7, 5, 8); c.restore();
-  if (!q.crush && !q.mine) glow(c, q.x + Math.cos(q.a) * 62, q.y + Math.sin(q.a) * 62, 46, '#ffe9a8', .5);
-}
-const BTN = () => ({ x: W / 2, y: H - 58, r: 40 });
+const BTN = () => ({ x: 74, y: H - 54, r: 36 });
+function bar(c, x, y, w, name, v, col, goal) { c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 2.5; c.fillRect(x, y, w, 34); c.strokeRect(x, y, w, 34); c.fillStyle = INK; c.font = "15px 'Patrick Hand',sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(name, x + 8, y + 11); c.fillStyle = '#cbbf9f'; c.fillRect(x + 8, y + 21, w - 16, 7); c.fillStyle = col; c.fillRect(x + 8, y + 21, (w - 16) * clamp(v, 0, 1), 7); if (goal) { c.fillStyle = INK; c.fillRect(x + 7 + (w - 16) * goal, y + 18, 3, 13); } }
 function hud(c, t) {
-  c.textBaseline = 'middle'; c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 3; c.fillRect(12, 10, 146, 36); c.strokeRect(12, 10, 146, 36);
-  c.fillStyle = INK; c.font = "600 18px Oswald,'Arial Narrow',sans-serif"; c.textAlign = 'left'; c.fillText(`Safe ${G.saved} of ${TOTAL}`, 22, 29);
-  c.fillStyle = '#c4302b'; c.textAlign = 'right'; if (G.lost) c.fillText('−' + G.lost, 149, 29);
-  c.fillStyle = PAPER; c.fillRect(232, 10, 146, 36); c.strokeRect(232, 10, 146, 36);
-  c.fillStyle = INK; c.font = "15px 'Patrick Hand',sans-serif"; c.textAlign = 'left'; c.fillText('Humanity', 241, 21);
-  c.fillStyle = '#cbbf9f'; c.fillRect(241, 31, 128, 8); c.fillStyle = G.humanity > .45 ? '#c4302b' : '#77716a'; c.fillRect(241, 31, 128 * G.humanity, 8);
-  if (G.say && !G.path) caption(c, G.say);
-  const b = BTN(), nudge = !G.focus && (G.step === 2 || (G.step === 3 && G.stepT >= 0));
-  if (nudge) { c.strokeStyle = '#f2c418'; c.lineWidth = 4; circ(c, b.x, b.y, b.r + 8 + Math.sin(t * 6) * 5); c.stroke(); }
-  if (G.focus) glow(c, b.x, b.y, 90, '#2fa8ff', .8);
-  c.fillStyle = G.focus ? '#2b8fd8' : '#10243e'; circ(c, b.x, b.y, b.r); c.fill(); c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#7fe3ff'; c.lineWidth = 3; c.stroke();
-  hydrogen(c, b.x, b.y, 19, '#eefbff', t * (G.focus ? .5 : 2.4), 3);
-  if (G.focus || G.step < 4) return G.focus && guide(c);
-}
-function guide(c) {
-  c.font = "17px 'Patrick Hand',sans-serif"; c.textAlign = 'center'; c.fillStyle = '#eefbff'; c.lineWidth = 4; c.lineJoin = c.lineCap = 'round';
-  const y = H - 72; [['push', 40], ['shield', 104], ['unmake', 318]].forEach(([s, x]) => {
-    c.strokeStyle = s === 'unmake' ? '#ff9a3c' : '#7fe3ff'; c.beginPath();
-    if (s === 'push') { c.moveTo(x - 14, y + 11); c.lineTo(x + 14, y - 11); } else if (s === 'shield') c.arc(x, y, 13, 0, TAU); else { c.moveTo(x - 14, y - 12); c.lineTo(x + 14, y - 12); c.lineTo(x - 14, y + 12); c.lineTo(x + 14, y + 12); }
-    c.stroke(); c.fillText(s, x, H - 40);
-  }); c.lineCap = 'butt';
+  const w = WILLS[G.will]; bar(c, 10, 14, 128, w.bar, w.of(), '#2b8fd8', w.goal); bar(c, W - 138, 14, 128, 'Suspicion', G.sus, G.sus > .6 ? '#c4302b' : '#c98a1c');
+  clockFace(c, W / 2, 38, 31, G.clock); label(c, String(Math.floor(START + G.t / SECS_PER_YEAR)), W / 2, 81, 21, PAPER);
+  if (G.news && !G.path) {
+    c.font = "15.5px 'Special Elite','Courier New',monospace"; c.textAlign = 'left'; c.textBaseline = 'top'; const ls = wrap(c, G.news.s, W - 52), h = ls.length * 20 + 14, y = Math.min(E.y + E.r + 12, H - 168 - h + 20);
+    c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(16, y + 4, W - 24, h); c.fillStyle = '#f5d765'; c.fillRect(12, y, W - 24, h); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(12, y, W - 24, h); c.fillStyle = INK; ls.forEach((l, i) => c.fillText(l, 25, y + 9 + i * 20)); G.news.box = { y, h };
+  }
+  const b = BTN(); if (!G.focus && (G.step === 1 || G.step === 2)) { c.strokeStyle = '#f2c418'; c.lineWidth = 4; circ(c, b.x, b.y, b.r + 7 + Math.sin(t * 5) * 4); c.stroke(); }
+  if (G.focus) glow(c, b.x, b.y, 80, '#2fa8ff', .8); c.fillStyle = G.focus ? '#2b8fd8' : '#10243e'; circ(c, b.x, b.y, b.r); c.fill(); c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#7fe3ff'; c.lineWidth = 3; c.stroke(); hydrogen(c, b.x, b.y, 17, '#eefbff', t * (G.focus ? .4 : 1.8), 3);
+  if (!G.focus) return;
+  c.fillStyle = 'rgba(10,24,44,.92)'; c.strokeStyle = INK; c.lineWidth = 3; c.fillRect(124, H - 92, 254, 76); c.strokeRect(124, H - 92, 254, 76); c.lineCap = c.lineJoin = 'round';
+  [['whisper', 166], ['nudge', 250], ['lesson', 334]].forEach(([s, x]) => { const y = H - 66; c.strokeStyle = COL[s]; c.lineWidth = 4; c.beginPath(); if (s === 'nudge') { c.moveTo(x - 14, y + 9); c.lineTo(x + 14, y - 9); } else if (s === 'whisper') c.arc(x, y, 12, 0, TAU); else { c.moveTo(x - 13, y - 11); c.lineTo(x + 13, y - 11); c.lineTo(x - 13, y + 11); c.lineTo(x + 13, y + 11); } c.stroke(); c.fillStyle = '#eefbff'; c.font = "17px 'Patrick Hand',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, H - 33); }); c.lineCap = 'butt';
 }
 
-/* ---------- touch ---------- */
-let pid = null, start = null;
+/* ================= touch ================= */
+let pid = null, start = null, prev = null;
 const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); if (G.mode !== 'play') return;
-  const p = at(e), b = BTN();
-  if (dist(p, b) < b.r + 14) { if (G.step < 2) return; G.focus = !G.focus; G.path = null; G.jon.target = null; pid = null; snd(G.focus ? 500 : 200, G.focus ? 120 : 400, .3, 'sine', .2); return; }
-  if (pid !== null) return;
-  pid = e.pointerId; start = p; try { cv.setPointerCapture(pid); } catch {}
-  if (G.focus) G.path = [p]; else { G.jon.target = p; G.jon.downAt = performance.now(); }
+  e.preventDefault(); if (G.mode !== 'play' || pid !== null) return; const p = at(e);
+  if (dist(p, BTN()) < BTN().r + 14) { if (!G.step) return; G.focus = !G.focus; G.path = null; snd(G.focus ? 400 : 160, G.focus ? 110 : 320, .5, 'sine', .15); return; }
+  pid = e.pointerId; start = prev = p; try { cv.setPointerCapture(pid); } catch {}
+  if (G.focus) G.path = [p]; else { G.drag = true; G.spin = 0; G.goal = null; }
 });
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== pid) return; const p = at(e);
-  if (G.path) { if (dist(p, G.path[G.path.length - 1]) > 3) G.path.push(p); } else if (G.jon.target) G.jon.target = p;
+  if (G.path) { if (dist(p, G.path[G.path.length - 1]) > 3) G.path.push(p); }
+  else if (G.drag) { const q = 58 / E.r, dx = p.x - prev.x; G.rot.lon -= dx * q; G.rot.lat = clamp(G.rot.lat + (p.y - prev.y) * q, -60, 70); G.spin = -dx * q * 22; G.turned += Math.abs(dx); }
+  prev = p;
 });
 function up(e) {
-  if (e.pointerId !== pid) return; pid = null;
-  if (G.path) { const g = e.type === 'pointerup' && read(G.path); G.path = null; if (g) { G.focus = false; cast(g); } return; }
-  const j = G.jon; if (!j || !j.target) return;
-  const p = at(e), quick = performance.now() - j.downAt < 230 && dist(p, start) < 14; j.target = null;
-  if (quick && e.type === 'pointerup' && G.step > 0) {
-    burst(j.x, j.y, '#7fe3ff', 22); j.x = clamp(p.x, 14, W - 14); j.y = clamp(p.y, L.top + 14, L.bot - 12); burst(j.x, j.y, '#dff8ff', 22); snd(700, 1500, .16, 'sine', .15);
-    if (G.step === 1) setTimeout(() => G.step === 1 && tutorial(2), 900);
-  }
+  if (e.pointerId !== pid) return; pid = null; G.drag = false; const p = at(e), ok = e.type === 'pointerup';
+  if (G.path) { const g = ok && read(G.path); G.path = null; if (!g) return; const on = aim(g); if (on) { G.focus = false; will(g.kind, ...on); } else news(g.kind === 'nudge' ? 'A line must begin at one city and end at another.' : 'There is no one there. Draw it around a city.', null, 4); return; }
+  if (!ok || dist(p, start) > 9) return; G.spin = 0;
+  if (G.witness?.at && dist(p, G.witness.at) < 34) return meet();
+  const n = G.news; if (n?.city && n.box && p.y > n.box.y && p.y < n.box.y + n.box.h) return turnTo(n.city);
+  const far = G.cities.filter(c => c.crisis && proj(c.lon, c.lat).z < .04).find(c => dist(limb(proj(c.lon, c.lat)), p) < 34); if (far) return turnTo(far);
+  const c = near(p, 30); if (c) news(c.name + '. ' + (c.crisis ? 'They are deciding now.' : c.heat > .6 ? 'Hands are close to telephones.' : c.heat > .3 ? 'Voices are being raised.' : c.dark ? 'They are still rebuilding.' : 'People are hanging out washing.'), c, 4);
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-const begin = () => { try { ac ||= new (window.AudioContext || webkitAudioContext)(); ac.resume(); } catch {} $('cover').hidden = $('end').hidden = true; const seen = G.mode === 'end'; reset(); if (seen) { tutorial(4); } };
-$('go').onclick = $('again').onclick = begin;
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
-fit(); document.fonts?.ready.then(paintStreet);
-let last = performance.now();
-G.read = read; G.tick = update; G.act = cast; G.L = () => L;
-(function frame(n) { const d = clamp((n - last) / 1000, 0, .04); last = n; update(d); draw(); requestAnimationFrame(frame); })(last);
+Object.assign(G, { tick: update, act: will, read, proj, begin: reset, answers: ANSWERS, moments: MOMENTS, apply });
+fit(); menu(); let last = performance.now();
+(function frame(n) { const d = clamp((n - last) / 1000, 0, .05); last = n; update(d); draw(); requestAnimationFrame(frame); })(last);
 }
 </script>
 </body>
