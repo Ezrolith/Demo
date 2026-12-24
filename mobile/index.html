@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Quiet Hand</title>
-<meta name="claude:search" content="A slow, real-time god game for phones, drawn like a graphic novel. You sit in a glass palace on Mars as Dr. Manhattan and watch an inked, living Earth from 1947 to 1987. Choose your will, turn the globe, then freeze time and draw gestures to whisper, connect rivals or teach a terrible lesson, all without humanity suspecting you. Fan-made strategy simulation with a Doomsday Clock and moral choices.">
+<meta name="claude:search" content="A slow, real-time god game for phones, drawn like a graphic novel. You sit in a glass palace on Mars as Dr. Manhattan and watch an inked, living Earth from 1947 to 1987. Choose your will, turn the globe, then tap a troubled city to whisper, connect rivals or teach a terrible lesson (or draw gestures), all without humanity suspecting you. Fan-made strategy simulation with a Doomsday Clock and moral choices.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;600&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
@@ -24,6 +24,17 @@ svg.art{display:block;width:100%;height:auto;border:3px solid #16120f;box-shadow
 p{margin:0 0 12px;background:#f1e7cc;border:2px solid #16120f;box-shadow:4px 4px 0 rgba(0,0,0,.5);padding:11px 14px}
 button{display:block;width:100%;text-align:left;font:16px/1.3 'Patrick Hand',sans-serif;min-height:56px;margin:0 0 9px;padding:8px 14px;border:2px solid #16120f;background:#123250;color:#eefbff;box-shadow:4px 4px 0 #000;cursor:pointer}
 button b{display:block;font:600 20px/1.25 Oswald,'Arial Narrow',sans-serif;color:#f2c418}
+#act{position:absolute;left:0;right:0;bottom:0;padding:10px 10px 14px;background:#0a182c;border-top:3px solid #16120f;color:#eefbff;font:17px/1.3 'Patrick Hand',sans-serif}
+#act[hidden]{display:none}
+#act header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-height:44px}
+#act div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#act button{margin:0;padding:8px 6px;text-align:center;min-height:86px;font-size:15px}
+#act header button{width:auto;min-height:44px;padding:4px 16px;flex:none}
+#act button[disabled]{opacity:.35}
+#act .hint{border-color:#f2c418;outline:3px solid #f2c418}
+#act .harsh b{color:#ff9a3c}
+#help{position:absolute;right:14px;bottom:26px;width:56px;min-height:56px;margin:0;padding:0;text-align:center;border-radius:50%;font:600 26px Oswald,sans-serif;color:#f2c418}
+#help[hidden]{display:none}
 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
 button:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
 </style>
@@ -31,6 +42,8 @@ button:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
 <body>
 <div id="stage">
   <canvas id="c" aria-label="Earth seen from Mars"></canvas>
+  <button id="help" aria-label="How to play" hidden>?</button>
+  <section id="act" hidden></section>
   <section class="sheet" id="sheet"></section>
 </div>
 <script>
@@ -208,12 +221,35 @@ function reset(will) {
   lesson1(0);
 }
 const news = (s, city, d = 6) => { G.news = { s, city, t: d }; };
-const HELP = ['This is their world. Turn it with your thumb.', 'Berlin is close to a mistake. Touch the atom, then draw a circle around it. A whisper.', 'Now join two rivals. Touch the atom, then draw a line from Washington to Moscow.'];
+const HELP = ['Drag the Earth with your thumb to turn it.', 'Berlin is glowing red. That means trouble. Tap Berlin.', 'Washington and Moscow are rivals. Tap Washington.'];
 function lesson1(n) {
   G.step = n; if (n < 3) news(HELP[n], null, 1e9);
-  if (n === 1) { G.cities[4].heat = .8; turnTo(G.cities[4]); }
-  if (n === 2) { G.cities[0].heat = .6; G.cities[5].heat = .6; G.goal = { lon: -22, lat: 48 }; }
-  if (n === 3) news('A zigzag teaches a lesson they will take for nature. It works. People die, and it leaves traces.', null, 10);
+  if (n === 1) { G.cities[4].heat = .9; turnTo(G.cities[4]); }
+  if (n === 2) { G.cities[0].heat = .7; G.cities[5].heat = .7; G.goal = { lon: -22, lat: 48 }; }
+  if (n === 3) howTo('Begin');
+}
+function howTo(label) {
+  close(); G.mode = 'talk';
+  sheet(`<h2>Keep them from midnight</h2><p>When a city turns red, a ring starts counting down. Tap the city and choose what to do. If the ring runs out, the clock moves towards midnight.</p><p>But every time you step in, suspicion grows. If it fills up, they know about you. So let small troubles pass, and act when it matters.</p><p>Your will: ${WILLS[G.will].name.toLowerCase()}. Reach 1987 with the ${WILLS[G.will].bar.toLowerCase()} bar past its black mark.</p>${label === 'Begin' ? '' : '<p>Shortcut: touch the atom, then draw on the Earth. A circle whispers, a line nudges, a zigzag teaches a lesson.</p>'}`,
+    [{ t: label, d: 'Time is passing.', f() { hide(); G.mode = 'play'; G.news = null; } }]);
+}
+/* Tap a city: time slows, and three plain choices appear. */
+const close = () => { G.sel = G.link = null; $('act').hidden = true; };
+const mood = c => c.crisis ? 'is about to do something terrible.' : c.heat > .6 ? 'is close to a mistake.' : c.heat > .3 ? 'is raising its voice.' : 'is calm.';
+function open(c) {
+  G.sel = c; G.link = null; G.focus = false; const a = $('act'), only = G.step === 1 ? 0 : G.step === 2 ? 1 : -1;
+  a.innerHTML = `<header><span>${c.name} ${mood(c)}</span>${only < 0 ? '<button>Leave</button>' : ''}</header><div>` +
+    [['Whisper', 'Calm this city'], ['Nudge', 'Join it to a rival'], ['Lesson', 'A disaster. People die']].map(([t, d], i) => `<button class="${i === 2 ? 'harsh ' : ''}${only === i ? 'hint' : ''}" ${only >= 0 && only !== i ? 'disabled' : ''}><b>${t}</b>${d}</button>`).join('') + '</div>';
+  a.hidden = false; const leave = a.querySelector('header button'); if (leave) leave.onclick = close;
+  a.querySelectorAll('div button').forEach((b, i) => b.onclick = () => {
+    if (i === 1) { G.link = c; a.innerHTML = `<header><span>Now tap ${G.step === 2 ? (c.i ? 'Washington' : 'Moscow') : 'the city'} to join with ${c.name}. You can still turn the Earth.</span><button>Cancel</button></header>`; a.querySelector('button').onclick = () => G.step === 2 ? open(c) : close(); return; }
+    close(); will(i ? 'lesson' : 'whisper', c);
+  });
+}
+function tapCity(c) {
+  if (G.link) { if (c === G.link || (G.step === 2 && c.i !== 0 && c.i !== 5)) return; const a = G.link; close(); return will('nudge', a, c); }
+  if ((G.step === 1 && c.i !== 4) || (G.step === 2 && c.i !== 0 && c.i !== 5) || !G.step) return;
+  open(c); snd(500, 380, .2, 'sine', .1);
 }
 const cool = (c, d) => { c.heat = clamp(c.heat - d, 0, 1); if (c.heat < .72) c.crisis = 0; };
 const trust = d => G.wisdom = clamp(G.wisdom + d, 0, 1), traceUp = d => G.sus = clamp(G.sus + d, 0, 1);
@@ -224,18 +260,18 @@ function will(kind, a, b) {
   if (kind === 'nudge') { traceUp(.032 + (a.near + b.near) * .03); for (const c of [a, b]) { cool(c, .24); c.near += .7; G.ripples.push({ c, t: 0, max: 18, col: '127,227,255' }); } trust(.03 * (1 - G.wisdom) * (a.near + b.near > 1.4 ? .3 : 1)); G.threads = G.threads.filter(h => !(h.a === a && h.b === b || h.a === b && h.b === a)); G.threads.push({ a, b, t: 30, age: 0 }); snd(440, 660, .9, 'triangle', .12); }
   if (kind === 'lesson') { G.lessons++; const guilty = a.heat > .6; if (!guilty) { G.unjust++; line = a.name + ' had done nothing. ' + line; } traceUp((guilty ? .13 : .2) + a.near * .03); for (const c of G.cities) cool(c, angle(a, c) < 65 ? 1 : .45); G.fear = clamp(G.fear + (guilty ? .3 : .2), 0, 1); trust(guilty ? -.05 : -.15); G.clock = Math.min(12, G.clock + (guilty ? 2 : 1)); a.dark = Math.min(1, a.dark + .6); a.near += 1; G.taught = true; G.ripples.push({ c: a, t: 0, max: 175, col: '255,154,60' }); snd(90, 30, 2.4, 'sawtooth', .2); G.shake = 9; }
   news(line, a, 7);
-  if (G.step === 1 && kind === 'whisper') { const s = 1; setTimeout(() => G.step === s && lesson1(2), 3200); }
-  else if (G.step === 2 && kind === 'nudge') setTimeout(() => G.step === 2 && lesson1(3), 3200);
+  if (G.step === 1 && kind === 'whisper') { const s = 1; setTimeout(() => G.step === s && lesson1(2), 2800); }
+  else if (G.step === 2 && kind === 'nudge') setTimeout(() => G.step === 2 && lesson1(3), 3400);
 }
 function update(rdt) {
   G.real += rdt; if (G.goal) { const d = ((G.goal.lon - G.rot.lon + 540) % 360) - 180, q = 1 - Math.exp(-5 * rdt); G.rot.lon += d * q; G.rot.lat += (G.goal.lat - G.rot.lat) * q; if (Math.abs(d) < .5) G.goal = null; }
   if (G.mode !== 'play') { if (G.mode === 'menu') G.rot.lon += rdt * 5; return; }
   if (!G.drag) { G.rot.lon += G.spin * rdt; G.spin *= Math.exp(-3 * rdt); }
-  const dt = rdt * (G.focus ? CRAWL : 1); G.shake = Math.max(0, (G.shake || 0) - rdt * 9);
+  const dt = rdt * (G.focus || G.sel ? CRAWL : 1); G.shake = Math.max(0, (G.shake || 0) - rdt * 9);
   if (G.news && !G.focus && (G.news.t -= rdt) < 0) G.news = null;
   for (const r of G.ripples) r.t += dt; G.ripples = G.ripples.filter(r => r.t < 3.4);
   for (const h of G.threads) { h.t -= dt; h.age += dt; } G.threads = G.threads.filter(h => h.t > 0);
-  if (G.step < 3) { if (G.step === 0 && G.turned > 60) lesson1(1); return; }
+  if (G.step < 3) { if (!G.news) news(HELP[G.step], null, 1e9); if (G.step === 0 && G.turned > 60) lesson1(1); return; }
 
   G.t += dt; const era = G.t / ((END - START) * SECS_PER_YEAR);
   const pace = (.0036 + .0056 * era) * (1 - .4 * G.wisdom) * (1 - .55 * G.fear);
@@ -261,6 +297,7 @@ function update(rdt) {
   if (G.clock <= .06) finish('midnight'); else if (G.sus >= .995) finish('known'); else if (era >= 1) finish('done');
 }
 function finish(how) {
+  close();
   G.mode = 'end'; const w = WILLS[G.will], met = w.of() >= w.goal;
   const title = how === 'midnight' ? 'Midnight' : how === 'known' ? 'They know your name' : met ? 'Your will was done' : 'Not as you wished';
   const world = how === 'midnight' ? 'The sky fills with light. From Mars it is a single, silent spark.'
@@ -273,6 +310,7 @@ function finish(how) {
 }
 const apply = o => { trust(o.w || 0); G.fear = clamp(G.fear + (o.f || 0), 0, 1); traceUp(o.s || 0); G.clock = clamp(G.clock + (o.c || 0), .5, 12); if (o.f) G.taught = true; };
 function moment(m) {
+  close();
   G.mode = 'talk'; G.focus = false; turnTo(G.cities[m.city]); snd(130, 98, 2.2, 'triangle', .16);
   sheet(`<h2>${m.title}</h2>${m.art}<p>${m.year}. ${m.text}</p>`, m.picks.map(o => ({ t: o.t, d: o.d, f() {
     const lost = o.gamble && Math.random() > .45 + G.wisdom; apply(lost ? o.bad : o); (G.story ||= []).push(o.t);
@@ -281,6 +319,7 @@ function moment(m) {
   } })));
 }
 function meet() {
+  close();
   const w = G.witness; G.mode = 'talk'; G.focus = false; G.path = null;
   sheet(`<h2>Someone knows</h2><p>${w.name}. ${w.what}</p>`, ANSWERS.map(a => ({ ...a, f() { G.sus = clamp(G.sus + a.s, 0, 1); trust(a.w); G.vanished += a.gone || 0; G.witness = null; hide(); G.mode = 'play'; news(a.say, null, 8); snd(300, 200, 1, 'sine', .1); } })));
 }
@@ -345,12 +384,18 @@ function draw() {
     if (q.crisis) { c.strokeStyle = INK; c.lineWidth = 7; circ(c, p.x, p.y, 17); c.stroke(); c.strokeStyle = '#ff5a4a'; c.lineWidth = 4; c.beginPath(); c.arc(p.x, p.y, 17, -TAU / 4, -TAU / 4 + TAU * q.crisis / 15); c.stroke(); }
     if (h > .55 || G.focus || G.news?.city === q) label(c, q.name, p.x, p.y + (q.crisis ? 30 : 19), 17, h > .6 ? '#ffb59a' : PAPER);
   }
+  // point at the city to tap
+  const want = G.step === 1 && !G.sel ? 4 : G.step === 2 ? (G.link ? (G.link.i ? 0 : 5) : G.sel ? -1 : 0) : -1;
+  if (want >= 0 && G.touches < G.step) { const q = G.cities[want], p = proj(q.lon, q.lat), b = Math.sin(t * 6) * 4; c.strokeStyle = INK; c.lineWidth = 8; circ(c, p.x, p.y, 22 + b); c.stroke(); c.strokeStyle = '#f2c418'; c.lineWidth = 4; c.stroke(); label(c, 'TAP', p.x, p.y - 38 - b, 26, '#f2c418'); }
+  if (G.sel) { const p = proj(G.sel.lon, G.sel.lat); if (p.z > .04) { c.strokeStyle = '#fff'; c.lineWidth = 3; circ(c, p.x, p.y, 14); c.stroke(); } }
+  if (G.link) for (const q of G.link.riv || []) { const p = proj(q.lon, q.lat); if (p.z > .04) { c.strokeStyle = '#7fe3ff'; c.lineWidth = 3; c.setLineDash([5, 4]); circ(c, p.x, p.y, 15); c.stroke(); c.setLineDash([]); label(c, q.name, p.x, p.y + 25, 17, '#bff1ff'); } }
   if (G.witness) { const p = proj(G.witness.c.lon, G.witness.c.lat), l = p.z > .04 ? { x: p.x, y: p.y - 28 } : limb(p, 20); G.witness.at = l; eye(c, l.x, l.y, t); }
   if (G.path && G.path.length > 1) {
     const g = read(G.path), on = g && aim(g), col = on ? COL[g.kind] : 'rgba(238,251,255,.7)'; c.lineJoin = c.lineCap = 'round'; c.beginPath(); G.path.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.strokeStyle = INK; c.lineWidth = 11; c.stroke(); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.lineCap = 'butt';
     if (on) { on.forEach(q => { const p = proj(q.lon, q.lat); c.strokeStyle = '#fff'; c.lineWidth = 3; circ(c, p.x, p.y, 13); c.stroke(); }); label(c, g.kind.toUpperCase(), W / 2, E.y + E.r + 22, 32, col); }
   }
   if (G.mode === 'play') hud(c, t);
+  const hh = G.mode !== 'play' || G.step < 3 || G.focus || !!G.sel; if ($('help').hidden !== hh) $('help').hidden = hh;
 }
 const BTN = () => ({ x: 74, y: H - 54, r: 36 });
 function bar(c, x, y, w, name, v, col, goal) { c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 2.5; c.fillRect(x, y, w, 34); c.strokeRect(x, y, w, 34); c.fillStyle = INK; c.font = "15px 'Patrick Hand',sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(name, x + 8, y + 11); c.fillStyle = '#cbbf9f'; c.fillRect(x + 8, y + 21, w - 16, 7); c.fillStyle = col; c.fillRect(x + 8, y + 21, (w - 16) * clamp(v, 0, 1), 7); if (goal) { c.fillStyle = INK; c.fillRect(x + 7 + (w - 16) * goal, y + 18, 3, 13); } }
@@ -361,7 +406,7 @@ function hud(c, t) {
     c.font = "15.5px 'Special Elite','Courier New',monospace"; c.textAlign = 'left'; c.textBaseline = 'top'; const ls = wrap(c, G.news.s, W - 52), h = ls.length * 20 + 14, y = Math.min(E.y + E.r + 12, H - 168 - h + 20);
     c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(16, y + 4, W - 24, h); c.fillStyle = '#f5d765'; c.fillRect(12, y, W - 24, h); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(12, y, W - 24, h); c.fillStyle = INK; ls.forEach((l, i) => c.fillText(l, 25, y + 9 + i * 20)); G.news.box = { y, h };
   }
-  const b = BTN(); if (!G.focus && (G.step === 1 || G.step === 2)) { c.strokeStyle = '#f2c418'; c.lineWidth = 4; circ(c, b.x, b.y, b.r + 7 + Math.sin(t * 5) * 4); c.stroke(); }
+  const b = BTN(); if (G.step < 3) return;
   if (G.focus) glow(c, b.x, b.y, 80, '#2fa8ff', .8); c.fillStyle = G.focus ? '#2b8fd8' : '#10243e'; circ(c, b.x, b.y, b.r); c.fill(); c.strokeStyle = INK; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#7fe3ff'; c.lineWidth = 3; c.stroke(); hydrogen(c, b.x, b.y, 17, '#eefbff', t * (G.focus ? .4 : 1.8), 3);
   if (!G.focus) return;
   c.fillStyle = 'rgba(10,24,44,.92)'; c.strokeStyle = INK; c.lineWidth = 3; c.fillRect(124, H - 92, 254, 76); c.strokeRect(124, H - 92, 254, 76); c.lineCap = c.lineJoin = 'round';
@@ -373,7 +418,7 @@ let pid = null, start = null, prev = null;
 const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); if (G.mode !== 'play' || pid !== null) return; const p = at(e);
-  if (dist(p, BTN()) < BTN().r + 14) { if (!G.step) return; G.focus = !G.focus; G.path = null; snd(G.focus ? 400 : 160, G.focus ? 110 : 320, .5, 'sine', .15); return; }
+  if (dist(p, BTN()) < BTN().r + 14) { if (G.step < 3 || G.sel) return; G.focus = !G.focus; G.path = null; snd(G.focus ? 400 : 160, G.focus ? 110 : 320, .5, 'sine', .15); return; }
   pid = e.pointerId; start = prev = p; try { cv.setPointerCapture(pid); } catch {}
   if (G.focus) G.path = [p]; else { G.drag = true; G.spin = 0; G.goal = null; }
 });
@@ -390,8 +435,9 @@ function up(e) {
   if (G.witness?.at && dist(p, G.witness.at) < 34) return meet();
   const n = G.news; if (n?.city && n.box && p.y > n.box.y && p.y < n.box.y + n.box.h) return turnTo(n.city);
   const far = G.cities.filter(c => c.crisis && proj(c.lon, c.lat).z < .04).find(c => dist(limb(proj(c.lon, c.lat)), p) < 34); if (far) return turnTo(far);
-  const c = near(p, 30); if (c) news(c.name + '. ' + (c.crisis ? 'They are deciding now.' : c.heat > .6 ? 'Hands are close to telephones.' : c.heat > .3 ? 'Voices are being raised.' : c.dark ? 'They are still rebuilding.' : 'People are hanging out washing.'), c, 4);
+  const c = near(p, 34); if (c) tapCity(c); else if (G.sel && !G.link && G.step > 2) close();
 }
+$('help').onclick = () => { if (G.mode === 'play') howTo('Carry on'); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
 Object.assign(G, { tick: update, act: will, read, proj, begin: reset, answers: ANSWERS, moments: MOMENTS, apply });

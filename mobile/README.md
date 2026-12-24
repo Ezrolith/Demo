@@ -15,7 +15,7 @@ Touch-first games for iPhone, sharing the comic-book look of the browser game in
 ## How The Quiet Hand works
 
 - Choose a will. Cities heat up; an unresolved crisis moves the Doomsday Clock.
-- Touch the atom to slow time, then draw: circle whispers, line joins two rivals, zigzag teaches a terrible lesson.
+- Tap a city (time slows) and choose: whisper, nudge (joins two rivals) or lesson (a terrible one). Shortcut: touch the atom and draw a circle, line or zigzag. Gestures alone proved too hard to discover in the owner's first play.
 - Every touch adds suspicion. Lessons on a calm city punish the innocent. Fear fades with a generation; wisdom lets people step back alone.
 - Four illustrated moments (`MOMENTS`) return years later as echoes. All story text is data near the top of the script.
 
